@@ -37,3 +37,16 @@ Además de los enlaces rotos, el validador rechaza:
 - conversaciones a las que no se puede llegar;
 - frases que no caben en un bocadillo de 180 caracteres;
 - efectos inmediatos que dependen de algo oculto, porque se lo contarían al jugador. Lo oculto solo puede decidir qué ocurrirá más tarde.
+
+## Equilibrio con conversaciones
+
+Con 2.000 martes por combinación, esto es lo que cambia al añadir a la gente:
+
+- **Hablar claro compensa.** En un secuestro, contestar e informar baja el coste de unos 33.600 € a 12.600 €. Quien calla pierde el mando en más de un tercio de las partidas.
+- **Cada forma sensata gana con una causa.** Aislar primero, con el secuestro; investigar primero, con el fallo del proveedor.
+- **De media gana aislar primero** (unos 8.700 € frente a 11.900 €). Con las cinco causas del diseño ambas empataban; con dos, no. Se revisará al añadir las demás.
+- **Una partida bien jugada se cierra entre las 11:00 y las 13:30**, así que buena parte de lo escrito para la tarde solo lo ve quien va mal.
+
+## Partida guardada
+
+Se guardan el código y las decisiones, no el estado. Al volver, el motor las repite. Un guardado estropeado se descarta sin romper nada.

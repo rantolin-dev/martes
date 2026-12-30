@@ -30,3 +30,6 @@ jobs:
       - run: pnpm tipos
       - run: pnpm lint
       - run: pnpm test
+      - run: npx playwright install --with-deps chromium
+      - name: Jugar una partida entera con el teclado
+        run: pnpm pantalla

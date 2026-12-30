@@ -45,6 +45,7 @@ export type Causa = {
   /** Medidas que la detienen. Sin ninguna, no hay nada que contener. */
   detienen: AccionId[];
   repara: AccionId;
+  finales: { recuperado: string; sin_recuperar: string };
 };
 
 // --- Conversaciones ----------------------------------------------------------------------------

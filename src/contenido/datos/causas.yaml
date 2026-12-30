@@ -6,9 +6,23 @@
   detienen:
     - aislar_red
   repara: restaurar_copias
+  finales:
+    recuperado: >-
+      Entraron de madrugada con una contraseña robada y empezaron a cifrar archivos. Aislar la red
+      los dejó fuera y las copias hicieron el resto. El miércoles nadie habla de otra cosa.
+    sin_recuperar: >-
+      Entraron de madrugada con una contraseña robada y han seguido cifrando archivos mientras
+      buscabas. El miércoles empieza sin pedidos y con una lista muy larga de cosas por hacer.
 - id: proveedor
   nombre: Fallo del proveedor
   alcanceInicial: 0
   empeora: 0
   detienen: []
   repara: volver_version
+  finales:
+    recuperado: >-
+      No era un ataque. El proveedor instaló una versión nueva por la noche y nadie avisó. Volver
+      a la anterior bastó. El miércoles, en almacén, dicen que ellos ya lo sabían.
+    sin_recuperar: >-
+      No era un ataque. El proveedor instaló una versión nueva por la noche y nadie avisó. Estaba a
+      una hora de arreglarse, pero hoy no ha tocado. El miércoles se vuelve a intentar.

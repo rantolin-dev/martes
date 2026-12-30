@@ -1,0 +1,97 @@
+:root {
+  color-scheme: light;
+  --fondo: #fff;
+  --tinta: #10282b;
+  --tenue: #4b6266;
+  --suave: #e2f1ed;
+  --raya: #bcd5d1;
+  --mar: #0c5460;
+  --coral: #ff6542;
+  --titulos: 'Chakra Petch', 'Trebuchet MS', sans-serif;
+}
+html { scroll-padding-top: 150px; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 17px/1.55 'Inter Variable', system-ui, sans-serif; }
+h1, h2, h3, h4, .hora { font-family: var(--titulos); font-weight: 600; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(32px, 7vw, 52px); }
+h2 { font-size: 24px; margin-bottom: 14px; }
+h3 { font-size: 20px; }
+h4 { font-size: 16px; margin: 14px 0 6px; color: var(--tenue); }
+p { margin: 0 0 12px; text-wrap: pretty; }
+small { font-size: 14px; font-weight: 400; color: var(--tenue); }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+dl, dd, blockquote { margin: 0; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+[tabindex='-1']:focus { outline: 0; }
+
+button, input { font: inherit; color: inherit; min-height: 44px; }
+button { background: #fff; border: 1px solid var(--tenue); padding: 8px 14px; cursor: pointer; text-align: left; }
+button:hover:not(:disabled) { background: var(--suave); }
+button:disabled { color: var(--tenue); background: #f3f6f6; border-color: var(--raya); cursor: default; }
+button.principal { background: var(--coral); border-color: var(--coral); color: #10282b; font-weight: 600; }
+button.principal:hover { background: #ff7c5e; }
+button.enlace { border: 0; padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; background: none; }
+button[aria-pressed='true'] { background: var(--mar); color: #fff; }
+button[aria-pressed='true'] small { color: #cfe6e6; }
+input { border: 1px solid var(--tenue); padding: 8px 12px; width: 15em; max-width: 100%; text-transform: uppercase; }
+.fila { display: flex; flex-wrap: wrap; gap: 10px; }
+.nota { color: var(--tenue); font-size: 15px; }
+.error { color: #a3210a; min-height: 1.55em; margin: 8px 0 0; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.portada, .final { max-width: 44rem; margin: 0 auto; padding: clamp(28px, 8vw, 88px) 20px 60px; }
+.portada .hora { font-size: 28px; color: var(--coral); background: var(--tinta); display: inline-block; padding: 4px 12px; margin-bottom: 18px; }
+.entrada { font-size: 20px; margin: 18px 0 28px; }
+.portada form { margin: 36px 0 24px; }
+.portada label { display: block; margin-bottom: 8px; }
+
+.barra { position: sticky; top: 0; z-index: 1; background: var(--mar); color: #fff; padding: 10px max(20px, calc((100vw - 1160px) / 2)); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.barra .hora { font-size: 34px; }
+.barra dl { order: 1; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 4px 12px; }
+.barra dt { font-size: 14px; color: #cfe6e6; line-height: 1.2; }
+.barra dd { font-weight: 600; line-height: 1.3; }
+.barra [data-animo='mal'] dd { text-decoration: underline 3px var(--coral); text-underline-offset: 4px; }
+.barra .principal { min-width: 120px; margin-left: auto; text-align: center; }
+
+.cuerpo { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; display: grid; gap: 36px; align-items: start; }
+.novedades { background: var(--suave); padding: 18px 20px; }
+.novedades h2 { margin-bottom: 8px; }
+.novedades li + li { margin-top: 4px; }
+.lista, .respuestas, .causas { display: grid; gap: 8px; }
+.lista button, .respuestas button, .causas button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.lista small, .respuestas small, .causas small { flex: none; }
+.encargos .lista small { flex: 0 1 auto; text-align: right; }
+.aviso { border: 2px solid var(--coral); font-weight: 600; }
+.charla blockquote { border-left: 6px solid var(--coral); padding: 4px 0 4px 16px; font-size: 19px; margin-bottom: 16px; }
+.charla blockquote p { margin: 0; }
+.persona { border-top: 1px solid var(--raya); padding: 14px 0; }
+.persona p { margin: 2px 0 10px; }
+.pistas { margin-bottom: 20px; }
+.pistas li { border-top: 1px solid var(--raya); padding: 8px 0; }
+.pistas [data-estado='descartada'], .pistas [data-estado='perdida'] { color: var(--tenue); }
+.causas { margin-top: 10px; }
+progress { display: block; width: 100%; height: 6px; appearance: none; border: 0; background: var(--raya); }
+progress::-webkit-progress-bar { background: var(--raya); }
+progress::-webkit-progress-value { background: var(--mar); }
+progress::-moz-progress-bar { background: var(--mar); }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.registro li { border-top: 1px solid var(--raya); padding: 7px 0 7px 62px; position: relative; }
+.registro time { position: absolute; left: 0; font-weight: 600; }
+.registro [data-oculto] { background: var(--suave); }
+.etiqueta { font-size: 14px; color: var(--tenue); margin-left: 8px; font-style: italic; }
+
+.resumen { display: grid; gap: 14px; margin: 28px 0 36px; }
+.resumen > div { border-top: 1px solid var(--raya); padding-top: 8px; }
+.resumen dt { font-size: 15px; color: var(--tenue); }
+.resumen dd { font: 600 21px/1.25 var(--titulos); }
+.resumen dd small { display: block; font: 400 15px/1.4 'Inter Variable', system-ui, sans-serif; }
+.final .registro { margin-bottom: 32px; }
+.copia { background: var(--suave); padding: 14px; font: 15px/1.5 ui-monospace, monospace; white-space: pre-wrap; }
+
+@media (min-width: 600px) { .resumen { grid-template-columns: 1fr 1fr; gap: 14px 32px; } }
+@media (min-width: 700px) { .barra dl { order: 0; flex: 1; display: flex; justify-content: flex-start; gap: 4px 24px; } }
+@media (min-width: 900px) {
+  .cuerpo { grid-template-columns: 7fr 5fr; gap: 40px 56px; }
+  .novedades, .cuerpo > details { grid-column: 1 / -1; }
+  .cuerpo > section[aria-labelledby='t-pizarra'] { grid-column: 2; grid-row: 2 / span 3; }
+}

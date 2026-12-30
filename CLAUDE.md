@@ -29,5 +29,7 @@ Simulacro de incidente para el navegador. Todo en español: código de dominio, 
 ## Comandos
 
 - `pnpm comprobar`: secretos, tipos, estilo y pruebas. Obligatorio antes de cada commit.
+- `pnpm dev`: jugar en local.
+- `pnpm pantalla`: partida entera con el teclado. Obligatorio si se toca `src/interfaz`.
 - `pnpm guion`: actualiza `docs/guion.md` después de tocar una conversación.
 - `pnpm sim 4000`: coste medio de cada forma de jugar.

@@ -157,6 +157,8 @@ export const ESQUEMAS = {
         empeora: n,
         detienen: z.array(id),
         repara: id,
+        /** Lo que se cuenta al terminar, según cómo haya acabado. */
+        finales: z.strictObject({ recuperado: texto, sin_recuperar: texto }),
       }),
     )
     .min(2),

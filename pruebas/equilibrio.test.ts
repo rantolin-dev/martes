@@ -56,3 +56,30 @@ describe('equilibrio', () => {
     for (const r of medir('investigar_primero').values()) expect(r.aciertos).toBeGreaterThan(0.95);
   });
 });
+
+describe('equilibrio con conversaciones', () => {
+  const PARTIDAS_CON_GENTE = 1200;
+  const medir = (e: Estrategia, trato: 'claro' | 'callado', causa: CausaId) => {
+    const r = simular(e, PARTIDAS_CON_GENTE, trato).get(causa);
+    if (!r) throw new Error(`Sin partidas de ${causa}`);
+    return r;
+  };
+
+  it('cada forma sensata de jugar sigue ganando con una causa', () => {
+    const coste = (e: Estrategia, c: CausaId) => medir(e, 'claro', c).coste;
+    expect(coste('aislar_primero', 'secuestro')).toBeLessThan(
+      coste('investigar_primero', 'secuestro'),
+    );
+    expect(coste('investigar_primero', 'proveedor')).toBeLessThan(
+      coste('aislar_primero', 'proveedor'),
+    );
+  });
+
+  it('hablar claro compensa: cuesta menos y nadie te quita el mando', () => {
+    const claro = medir('aislar_primero', 'claro', 'secuestro');
+    const callado = medir('aislar_primero', 'callado', 'secuestro');
+    expect(claro.coste).toBeLessThan(callado.coste * 0.6);
+    expect(claro.relevos).toBeLessThan(0.02);
+    expect(callado.relevos).toBeGreaterThan(0.2);
+  });
+});

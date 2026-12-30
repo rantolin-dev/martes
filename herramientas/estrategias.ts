@@ -7,15 +7,16 @@ import {
   crearMotor,
   type AccionId,
   type CausaId,
+  type Decision,
+  type Motor,
   type Partida,
 } from '../src/motor/index.ts';
 import { contenido } from '../src/contenido/index.ts';
 
 /**
- * El prototipo no tenía conversaciones ni confianza, así que se comparan sin ellas. Medir el
- * equilibrio con todo dentro es la tarea 9.
+ * El prototipo no tenía conversaciones ni confianza, así que se comparan sin ellas.
  */
-export const motor = crearMotor({
+const motorTecnico = crearMotor({
   ...contenido,
   conversaciones: [],
   ajustes: {
@@ -23,6 +24,17 @@ export const motor = crearMotor({
     confianza: { ...contenido.ajustes.confianza, silencio: { tras: 90, cada: 30, resta: 0 } },
   },
 });
+/** El juego de verdad. */
+const motorCompleto = crearMotor(contenido);
+
+/**
+ * Cómo trata a la gente. `claro` da la primera respuesta, que suele ser la sensata, e informa a
+ * dirección; `optimista` promete y tranquiliza; `callado` no contesta a nadie.
+ */
+export const TRATOS = ['claro', 'optimista', 'callado'] as const;
+export type Trato = (typeof TRATOS)[number];
+const CADA_CUANTO_INFORMA = 75;
+
 export const ESTRATEGIAS = [
   'aislar_primero',
   'investigar_primero',
@@ -53,14 +65,52 @@ const SEGURO = 0.85;
 
 class Jugador {
   p: Partida;
-  constructor(codigo: string) {
-    this.p = motor.crearPartida(codigo, 'con_cafe');
+  private readonly motor: Motor;
+  private readonly trato: Trato | undefined;
+  constructor(codigo: string, trato?: Trato) {
+    this.trato = trato;
+    this.motor = trato ? motorCompleto : motorTecnico;
+    this.p = this.motor.crearPartida(codigo, 'con_cafe');
+  }
+  decidir(d: Decision): void {
+    this.p = this.motor.aplicar(this.p, d);
+  }
+  /** Contesta a quien espera y, si toca, da noticias. Si no, deja pasar el tiempo. */
+  seguir(): void {
+    const pendiente = this.p.pendientes[0];
+    if (this.trato && this.trato !== 'callado' && pendiente) {
+      const { conversacion } = pendiente;
+      this.decidir({ tipo: 'hablar', conversacion, respuesta: this.elegir(conversacion) });
+      return;
+    }
+    const callado = this.p.minuto - (this.p.informado.direccion ?? contenido.ajustes.inicio);
+    if (this.trato === 'claro' && callado >= CADA_CUANTO_INFORMA) {
+      const noticias = this.motor
+        .opciones(this.p)
+        .find(
+          (o) =>
+            o.disponible &&
+            o.decision.tipo === 'hablar' &&
+            o.decision.conversacion === 'direccion.noticias',
+        );
+      if (noticias) {
+        this.decidir(noticias.decision);
+        return;
+      }
+    }
+    this.decidir({ tipo: 'adelante' });
+  }
+  private elegir(id: string): number {
+    if (this.trato === 'claro') return 0;
+    const respuestas = contenido.conversaciones.find((c) => c.id === id)?.respuestas ?? [];
+    const i = respuestas.findIndex((x) => x.postura === 'prometer' || x.postura === 'tranquilizar');
+    return Math.max(0, i);
   }
   /** Reparte acciones entre quien esté libre y espera a que terminen todas. */
   hacer(...acciones: AccionId[]): void {
     for (const accion of acciones) {
       if (this.p.fin) return;
-      const libres = motor
+      const libres = this.motor
         .opciones(this.p)
         .filter(
           (o) => o.disponible && o.decision.tipo === 'asignar' && o.decision.accion === accion,
@@ -68,14 +118,14 @@ class Jugador {
       // Iker es el único que puede con lo difícil: se le deja libre si otra persona puede hacerlo.
       const opcion =
         libres.find((o) => 'persona' in o.decision && o.decision.persona !== 'iker') ?? libres[0];
-      if (opcion) this.p = motor.aplicar(this.p, opcion.decision);
+      if (opcion) this.decidir(opcion.decision);
     }
     while (!this.p.fin && Object.values(this.p.equipo).some((e) => e.tarea)) {
-      this.p = motor.aplicar(this.p, { tipo: 'adelante' });
+      this.seguir();
     }
   }
   get sospecha(): [CausaId, number] {
-    const [primera] = Object.entries(motor.ver(this.p).certeza).sort((a, b) => b[1] - a[1]);
+    const [primera] = Object.entries(this.motor.ver(this.p).certeza).sort((a, b) => b[1] - a[1]);
     return primera as [CausaId, number];
   }
   /** Investiga de dos en dos hasta estar seguro. */
@@ -90,7 +140,7 @@ class Jugador {
     const [causa] = this.sospecha;
     const { frena, arregla } = RESPUESTA[causa];
     if (this.p.causaFijada !== causa) {
-      this.p = motor.aplicar(this.p, { tipo: 'fijar_causa', causa });
+      this.decidir({ tipo: 'fijar_causa', causa });
     }
     if (frena) this.hacer(frena);
     this.hacer(arregla);
@@ -98,8 +148,9 @@ class Jugador {
   }
 }
 
-export function jugar(codigo: string, estrategia: Estrategia): Partida {
-  const j = new Jugador(codigo);
+/** Sin `trato` se juega como en el prototipo: solo la parte técnica. */
+export function jugar(codigo: string, estrategia: Estrategia, trato?: Trato): Partida {
+  const j = new Jugador(codigo, trato);
   const pendientes = [...BUSQUEDAS];
 
   switch (estrategia) {
@@ -145,7 +196,10 @@ export function jugar(codigo: string, estrategia: Estrategia): Partida {
       j.hacer('aislar_red');
       break;
   }
-  while (!j.p.fin) j.p = motor.aplicar(j.p, { tipo: j.p.recuperado ? 'cerrar' : 'adelante' });
+  while (!j.p.fin) {
+    if (j.p.recuperado) j.decidir({ tipo: 'cerrar' });
+    else j.seguir();
+  }
   return j.p;
 }
 
@@ -155,13 +209,21 @@ export type Resumen = {
   recuperadas: number;
   aciertos: number;
   cierre: number;
+  relevos: number;
+  confianza: number;
 };
 
+const FINALES = new Set<string>(['cierre', 'relevo', 'fin_jornada']);
+
 /** Media por causa y estrategia sobre los primeros `cuantos` códigos. */
-export function simular(estrategia: Estrategia, cuantos: number): Map<CausaId, Resumen> {
+export function simular(
+  estrategia: Estrategia,
+  cuantos: number,
+  trato?: Trato,
+): Map<CausaId, Resumen> {
   const total = new Map<CausaId, Resumen>();
   for (let i = 0; i < cuantos; i++) {
-    const { fin, registro } = jugar(codigoNumero(i), estrategia);
+    const { fin, registro } = jugar(codigoNumero(i), estrategia, trato);
     if (!fin) throw new Error('La partida no terminó');
     const r = total.get(fin.causa) ?? {
       partidas: 0,
@@ -169,16 +231,21 @@ export function simular(estrategia: Estrategia, cuantos: number): Map<CausaId, R
       recuperadas: 0,
       aciertos: 0,
       cierre: 0,
+      relevos: 0,
+      confianza: 0,
     };
     r.partidas++;
     r.coste += fin.coste.total;
     r.recuperadas += Number(fin.recuperado);
     r.aciertos += Number(fin.acertada);
-    r.cierre += registro.at(-1)?.minuto ?? 0;
+    r.cierre += registro.find((x) => FINALES.has(x.tipo))?.minuto ?? 0;
+    r.relevos += Number(fin.motivo === 'relevo');
+    r.confianza += fin.confianza.direccion;
     total.set(fin.causa, r);
   }
   for (const r of total.values()) {
-    for (const k of ['coste', 'recuperadas', 'aciertos', 'cierre'] as const) r[k] /= r.partidas;
+    for (const k of ['coste', 'recuperadas', 'aciertos', 'cierre', 'relevos', 'confianza'] as const)
+      r[k] /= r.partidas;
   }
   return total;
 }

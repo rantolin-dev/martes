@@ -1,2 +1,6 @@
 pnpm-lock.yaml
 src/contenido/generado.json
+
+# Prettier alargaría cada regla a varias líneas.
+src/interfaz/estilos.css
+public/
