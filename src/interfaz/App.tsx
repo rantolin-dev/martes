@@ -11,6 +11,7 @@ import {
 import { Final } from './Final.tsx';
 import { borrar, guardar, recuperar } from './guardado.ts';
 import { Oficina } from './Oficina.tsx';
+import { OficinaDibujada } from './escena/Lienzo.tsx';
 import { hora } from './textos.ts';
 
 const motor = crearMotor(contenido);
@@ -37,6 +38,15 @@ export function App() {
     setLeidos(motor.ver(partida).registro.length);
     setPartida(p);
   };
+  /** Vuelve a un momento de la partida terminada y sigue desde ahí. */
+  const volver = (decisiones: number) => {
+    if (!partida) return;
+    const p = motor.repetir(partida.codigo, partida.modo, partida.decisiones.slice(0, decisiones));
+    guardar(p);
+    setLeidos(Math.max(0, motor.ver(p).registro.length - 3));
+    setPartida(p);
+    scrollTo(0, 0);
+  };
   const salir = () => {
     borrar();
     setGuardada(undefined);
@@ -49,6 +59,7 @@ export function App() {
         partida={partida}
         contenido={contenido}
         otra={salir}
+        volver={volver}
         repetir={() => empezar(partida.codigo)}
       />
     );
@@ -77,6 +88,18 @@ export function App() {
   );
 }
 
+const EJEMPLO = `MARTES-${contenido.version}-4F7K`;
+const ESCENA_INICIAL = {
+  minuto: contenido.ajustes.inicio,
+  recuperado: false,
+  aislada: false,
+  enPapel: false,
+  notas: 0,
+  trabajan: ['iker'],
+  esperan: ['lola'],
+  camion: true,
+};
+
 function Portada({
   guardada,
   continuar,
@@ -86,7 +109,8 @@ function Portada({
   continuar: () => void;
   empezar: (codigo: string) => void;
 }) {
-  const [texto, setTexto] = useState('');
+  // Un enlace puede traer el martes escrito: …/#MARTES-2-4F7K
+  const [texto, setTexto] = useState(() => location.hash.slice(1, 40));
   const [error, setError] = useState('');
   const usar = () => {
     const r = leerCodigo(texto, contenido.version);
@@ -94,13 +118,14 @@ function Portada({
     else {
       setError(
         r.motivo === 'formato'
-          ? 'Ese código no parece un martes. Debe ser como MARTES-1-4F7K.'
+          ? `Ese código no parece un martes. Debe ser como ${EJEMPLO}.`
           : 'Ese código es de otra versión del juego y ya no daría el mismo martes.',
       );
     }
   };
   return (
     <main className="portada">
+      <OficinaDibujada escena={ESCENA_INICIAL} />
       <p className="hora">9:07</p>
       <h1>Un martes cualquiera</h1>
       <p className="entrada">
@@ -135,7 +160,7 @@ function Portada({
               setTexto(e.target.value);
               setError('');
             }}
-            placeholder="MARTES-1-4F7K"
+            placeholder={EJEMPLO}
             autoComplete="off"
             aria-describedby="error-codigo"
           />

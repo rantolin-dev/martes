@@ -45,7 +45,7 @@ describe('código de partida', () => {
     expect(leerCodigo('lunes', 1)).toEqual({ ok: false, motivo: 'formato' });
     expect(leerCodigo('MARTES-1-4F7U', 1)).toEqual({ ok: false, motivo: 'formato' });
     expect(leerCodigo('MARTES-2-4F7K', 1)).toEqual({ ok: false, motivo: 'otra_version' });
-    expect(() => motor.crearPartida('MARTES-2-4F7K', 'con_cafe')).toThrow('otra_version');
+    expect(() => motor.crearPartida('MARTES-1-4F7K', 'con_cafe')).toThrow('otra_version');
   });
 });
 

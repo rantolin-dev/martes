@@ -101,7 +101,7 @@ function revisarReferencias(c: Contenido): string[] {
     else if ('hablado' in x) existe(conversaciones, x.hablado, donde, 'la conversación');
     else if ('hallada' in x) existe(pistas, x.hallada, donde, 'la pista');
     else if ('marca' in x) consultadas.push([x.marca, donde]);
-    else if ('oculto' in x && !puedeOculto) {
+    else if (('oculto' in x || 'causa' in x) && !puedeOculto) {
       errores.push(
         `${donde}: delata algo oculto; solo puede decidir qué se programa para más tarde`,
       );

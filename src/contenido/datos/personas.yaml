@@ -11,3 +11,15 @@
   nombre: Nuria
   puesto: Dirección
   tareas: false
+- id: ramon
+  nombre: Ramón
+  puesto: Finanzas
+  tareas: false
+- id: inigo
+  nombre: Íñigo
+  puesto: Personas
+  tareas: false
+- id: tomas
+  nombre: Tomás
+  puesto: Comercial
+  tareas: false

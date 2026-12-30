@@ -1,7 +1,7 @@
 /**
  * Formas de jugar para medir el equilibrio. Solo usan lo que vería una persona: `ver` y `opciones`.
  */
-import { crearAzar } from '../src/motor/azar.ts';
+import { crearAzar } from '../motor/azar.ts';
 import {
   codigoDe,
   crearMotor,
@@ -10,8 +10,8 @@ import {
   type Decision,
   type Motor,
   type Partida,
-} from '../src/motor/index.ts';
-import { contenido } from '../src/contenido/index.ts';
+} from '../motor/index.ts';
+import { contenido } from '../contenido/index.ts';
 
 /**
  * El prototipo no tenía conversaciones ni confianza, así que se comparan sin ellas.
@@ -197,7 +197,9 @@ export function jugar(codigo: string, estrategia: Estrategia, trato?: Trato): Pa
       break;
   }
   while (!j.p.fin) {
-    if (j.p.recuperado) j.decidir({ tipo: 'cerrar' });
+    // Quien trata bien a la gente no se va dejándola con la palabra en la boca.
+    const acabado = j.p.recuperado && (!trato || trato === 'callado' || !j.p.pendientes.length);
+    if (acabado) j.decidir({ tipo: 'cerrar' });
     else j.seguir();
   }
   return j.p;

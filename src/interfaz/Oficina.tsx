@@ -8,6 +8,8 @@ import {
   type PersonaId,
   type Vista,
 } from '../motor/index.ts';
+import { OficinaDibujada, Retrato } from './escena/Lienzo.tsx';
+import { escenaDe } from './escena/oficina.ts';
 import { ANIMO, CAUSA, contar, hora, MOTIVO, PUBLICO, TIPO } from './textos.ts';
 
 type Props = {
@@ -49,6 +51,11 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
   const conv = contenido.conversaciones.find((c) => c.id === hablando && charlas.includes(c.id));
   const nombre = (id: PersonaId) => contenido.personas.find((p) => p.id === id)?.nombre ?? id;
   const ocupado = opciones.some((o) => o.decision.tipo === 'hablar' && !o.disponible);
+  const con = (id: string) => contenido.conversaciones.find((c) => c.id === id)?.con;
+  const escena = escenaDe(
+    vista,
+    esperan.flatMap((id) => con(id) ?? []),
+  );
   const nuevas = vista.registro.slice(leidos).flatMap((s) => contar(s, contenido) ?? []);
   const promesas = vista.promesas.filter((x) => x.cumplida === undefined);
 
@@ -77,6 +84,12 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
       </header>
 
       <main className="cuerpo">
+        <OficinaDibujada
+          escena={escena}
+          tocar={(persona) => {
+            if (!ocupado) setHablando(esperan.find((id) => con(id) === persona));
+          }}
+        />
         <section className="novedades" aria-labelledby="t-novedades">
           <h2 id="t-novedades" ref={novedades} tabIndex={-1}>
             {leidos === 0 ? 'Empieza el día' : 'Acaba de pasar'}
@@ -90,6 +103,7 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
           <h2 id="t-hablar">Conversaciones</h2>
           {conv ? (
             <div className="charla">
+              <Retrato key={conv.id} persona={conv.con} />
               <blockquote>
                 <p>
                   <strong>{nombre(conv.con)}:</strong> {conv.texto}

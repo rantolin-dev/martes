@@ -2,7 +2,13 @@
  * `pnpm sim [partidas]`: cuánto cuesta cada forma de jugar. Primero solo la parte técnica, como en
  * el prototipo; después el juego completo, con tres formas de tratar a la gente.
  */
-import { ESTRATEGIAS, simular, TRATOS, type Estrategia, type Trato } from './estrategias.ts';
+import {
+  ESTRATEGIAS,
+  simular,
+  TRATOS,
+  type Estrategia,
+  type Trato,
+} from '../src/simulador/estrategias.ts';
 
 const cuantos = Number(process.argv[2] ?? 4000);
 const hora = (m: number) => `${Math.floor(m / 60)}:${String(Math.round(m) % 60).padStart(2, '0')}`;

@@ -50,7 +50,7 @@ try {
     await page.getByLabel('¿Te han pasado un código?').fill('lunes');
     await pulsar(page, 'Jugar ese martes');
     await page.getByText('Ese código no parece un martes').waitFor();
-    await page.getByLabel('¿Te han pasado un código?').fill('martes-1-4f7k');
+    await page.getByLabel('¿Te han pasado un código?').fill('martes-2-4f7k');
     await pulsar(page, 'Jugar ese martes');
     const cargadas = peticiones.length;
 
@@ -89,6 +89,14 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1');
     await sinDesborde(page, `final a ${ancho}`);
     await foto(page, `final-${ancho}`);
+
+    // Desde el final se puede volver a un momento y seguir jugando.
+    const giro = page.getByRole('button', { name: /^Volver a las/ });
+    if (await giro.count()) {
+      await pulsar(page, /^Volver a las/);
+      await page.locator('.barra .hora').waitFor();
+      await foto(page, `vuelta-${ancho}`);
+    }
 
     const fuera = peticiones.filter((p) => !p.includes(url));
     assert.deepEqual(fuera, [], 'hay peticiones a otros sitios');

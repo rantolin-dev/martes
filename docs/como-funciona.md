@@ -14,15 +14,15 @@ El reloj del juego nunca corre en tiempo real. Tú puedes ayudar a una persona: 
 
 El primer síntoma es siempre el mismo. Lo que arregla una causa puede empeorar otra.
 
-| Causa                 | Cómo empeora                  | Qué la para                      | Cómo se recupera             |
-| --------------------- | ----------------------------- | -------------------------------- | ---------------------------- |
-| Secuestro de archivos | 14 puntos de alcance por hora | Aislar la red                    | Restaurar las copias         |
-| Correo suplantado     | En silencio                   | Cerrar sesiones y cambiar claves | Reconectar los pedidos       |
-| Fallo del proveedor   | No empeora                    | Nada: no es un ataque            | Volver a la versión anterior |
-| Despiste interno      | Poco a poco                   | Cerrar los enlaces públicos      | Corregir los permisos        |
-| Cuenta olvidada       | Deprisa                       | Bloquear las cuentas antiguas    | Restaurar las copias         |
+| Causa                 | Cómo empeora                   | Qué la para                      | Cómo se recupera             |
+| --------------------- | ------------------------------ | -------------------------------- | ---------------------------- |
+| Secuestro de archivos | 14 puntos de alcance por hora  | Aislar la red                    | Restaurar las copias         |
+| Correo suplantado     | 8 puntos por hora, en silencio | Cerrar sesiones y cambiar claves | Reconectar los pedidos       |
+| Fallo del proveedor   | No empeora                     | Nada: no es un ataque            | Volver a la versión anterior |
+| Despiste interno      | 5 puntos por hora              | Cerrar los enlaces públicos      | Corregir los permisos        |
+| Cuenta olvidada       | 10 puntos por hora             | Bloquear las cuentas antiguas    | Restaurar las copias         |
 
-Por ahora se juegan el secuestro y el fallo del proveedor.
+Las cinco salen con la misma probabilidad.
 
 ## Pistas
 
@@ -55,3 +55,25 @@ Hay gente que viene a hablar contigo y conversaciones que empiezas tú. Hablar c
 Dirección, plantilla y clientes empiezan en 50 sobre 100. El jugador no ve el número, solo si están mal, regular o bien.
 
 Una promesa cumplida suma 8 y una rota resta 15. A partir de 90 minutos sin noticias, dirección pierde 4 puntos cada media hora. Si llega a cero, otra persona toma el mando y la partida termina.
+
+Una frase puede costar dinero de golpe. Si el correo está suplantado y se deja salir el pago de la una, se pierden 38.000 €, o 12.000 € si se avisa al banco en cuanto se descubre.
+
+## Cuando ya funciona
+
+Recuperar el servicio no termina el día. Quien se queda puede contar qué ha pasado, repasarlo con el equipo y revisar si hay que avisar a alguien. No es obligatorio: el botón de cerrar está desde el principio.
+
+## Las cinco notas
+
+Cada una va de «mal» a «muy bien» y se explica con lo que ocurrió. No hay nota media.
+
+| Nota         | Qué mira                                                            |
+| ------------ | ------------------------------------------------------------------- |
+| Contención   | Cuánto tardó en pararse. Si no había ataque, cuánto se aisló de más |
+| Continuidad  | Horas de trabajo perdidas                                           |
+| Comunicación | Promesas rotas, silencios y gente sin respuesta                     |
+| Pruebas      | Si se copiaron, se dejaron como estaban o se borraron               |
+| Personas     | Confianza de la plantilla y si alguien acaba agotado                |
+
+## Donde se torció
+
+El final elige hasta tres giros del día y sigue hacia atrás lo que los provocó hasta la decisión del jugador. Desde ahí se puede volver a ese momento y decidir otra cosa. «¿Y si…?» juega el mismo martes de otras tres maneras para comparar.

@@ -66,6 +66,8 @@ export type Condicion =
   | { estado: 'recuperado' | 'aislada' | 'en_papel' | 'copia_sin_probar' }
   /** El jugador no puede saberlo: solo sirve para decidir algo que ocurrirá más tarde. */
   | { oculto: 'contenido' }
+  /** También oculto: la causa de verdad. */
+  | { causa: CausaId }
   | { no: Condicion };
 
 export type Efecto =
@@ -79,6 +81,8 @@ export type Efecto =
   | { borra_pruebas: true }
   | { copia_pruebas: true }
   | { en_papel: true }
+  /** Dinero que se pierde de golpe, como un pago a quien no era. */
+  | { perdida: number }
   | { marca: string }
   | { si: Condicion; entonces: Efecto[]; si_no?: Efecto[] };
 
@@ -185,6 +189,7 @@ export type TipoSuceso =
   | 'promesa_cumplida'
   | 'promesa_rota'
   | 'informado'
+  | 'perdida'
   | 'silencio'
   | 'cierre'
   | 'relevo'
@@ -203,6 +208,8 @@ export type Suceso = {
   quien?: PersonaId;
   /** Qué respuesta se eligió en una conversación. */
   respuesta?: number;
+  /** Posición de la decisión que lo produjo. Permite volver a ese momento. */
+  decision?: number;
 };
 
 export type EntradaPizarra = {
@@ -239,7 +246,7 @@ export type Final = {
   recuperado: boolean;
   causa: CausaId;
   acertada: boolean;
-  coste: { servicio: number; alcance: number; total: number };
+  coste: { servicio: number; alcance: number; otros: number; total: number };
   confianza: Record<Publico, number>;
   promesas: { cumplidas: number; rotas: number };
 };
@@ -276,7 +283,7 @@ export type Partida = {
     copiaMala: boolean;
     alcance: number;
     contenido: boolean;
-    coste: { servicio: number; alcance: number };
+    coste: { servicio: number; alcance: number; otros: number };
   };
   recuperado: boolean;
   aislada: boolean;

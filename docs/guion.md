@@ -94,6 +94,17 @@ _desde las 11:10 · según lo que respondiste antes (lola molesta) · no está r
 | Siempre quiero saberlo. Y antes he sido injusto contigo. | 5   | pista: un cliente vio datos que no eran suyos · plantilla +10              |
 | ¿Y me lo dices ahora?                                    | 3   | pista: un cliente vio datos que no eran suyos · plantilla −8 · clientes −4 |
 
+### lola.aplauso
+
+**Lola:** En almacén han aplaudido. Paco dice que ha sido el reinicio.
+
+_está recuperado_
+
+| Respuesta                                             | Min | Qué cambia                         |
+| ----------------------------------------------------- | --- | ---------------------------------- |
+| Dile que gracias por avisar pronto. Eso sí que ayudó. | 3   | plantilla +8 · informa a plantilla |
+| Paco no ha arreglado nada.                            | 1   | plantilla −8                       |
+
 ## Iker, sistemas
 
 ### iker.reiniciar
@@ -164,6 +175,18 @@ _si la copia falla · según lo que respondiste antes (fe en las copias)_
 | ---------------------------------------------- | --- | ------------------------------------- |
 | Culpa mía, había que probarla. ¿Qué necesitas? | 3   | plantilla +8 · cansancio de Iker −8   |
 | ¿No me dijiste que se hacían bien?             | 3   | plantilla −12 · cansancio de Iker +10 |
+
+### iker.que_apuntamos
+
+**Iker:** Funciona. ¿Nos vamos a casa o apuntamos cómo hemos llegado hasta aquí?
+
+_después de «nuria.ya_esta»_
+
+| Respuesta                                                   | Min | Qué cambia                                          |
+| ----------------------------------------------------------- | --- | --------------------------------------------------- |
+| Media hora los tres, sin culpables, mientras nos acordamos. | 30  | se recordará · plantilla +6 · dirección +4          |
+| Vete a casa. Lo escribo yo y lo repasáis mañana.            | 15  | se recordará · cansancio de Iker −25 · plantilla +5 |
+| Mañana. Si nos acordamos.                                   | 1   | cansancio de Iker −10                               |
 
 ## Nuria, dirección
 
@@ -257,3 +280,89 @@ _la empiezas tú · después de «nuria.comunicado»_
 | ----------------------------------------------------------- | --- | -------------------------------- |
 | Lo que ya funciona, lo que no y cuándo volvemos a escribir. | 8   | informa a clientes · clientes +3 |
 | Que seguimos en ello.                                       | 3   | informa a clientes               |
+
+### nuria.ya_esta
+
+**Nuria:** ¿Ya está? ¿Puedo escribir a los clientes que todo ha vuelto a la normalidad?
+
+_después de «lola.aplauso»_
+
+| Respuesta                                                       | Min | Qué cambia                                                            |
+| --------------------------------------------------------------- | --- | --------------------------------------------------------------------- |
+| Funciona. Diles eso, y que mañana les contaremos qué ha pasado. | 8   | informa a clientes · informa a dirección · clientes +8 · dirección +6 |
+| Sí, escríbeles que ha sido una tontería.                        | 2   | informa a clientes · informa a dirección · clientes −6                |
+| Espera a que lo confirme del todo.                              | 1   | informa a dirección · dirección +1                                    |
+
+### nuria.datos
+
+**Nuria:** Una última cosa. ¿Han salido datos de alguien? ¿Hay que avisar a alguien?
+
+_después de «iker.que_apuntamos»_
+
+| Respuesta                                                                            | Min | Qué cambia                                |
+| ------------------------------------------------------------------------------------ | --- | ----------------------------------------- |
+| Lo reviso ahora. Si hay riesgo para las personas, tenemos 72 horas para notificarlo. | 20  | se recordará · dirección +6 · clientes +4 |
+| No creo.                                                                             | 1   | dirección −4                              |
+
+### nuria.gracias
+
+**Nuria:** He leído lo vuestro de un tirón y lo he entendido. Eso no me pasa nunca.
+
+_según lo que respondiste antes (repaso) · según lo que respondiste antes (datos revisados)_
+
+| Respuesta                                                         | Min | Qué cambia                  |
+| ----------------------------------------------------------------- | --- | --------------------------- |
+| Entonces apunta lo que nos falta, que mañana te pido presupuesto. | 5   | dirección +8                |
+| Gracias. Ha sido el equipo.                                       | 2   | plantilla +8 · dirección +3 |
+
+## Ramón, finanzas
+
+### ramon.pago
+
+**Ramón:** A la una sale un pago de 38.000 €. El proveedor nos cambió la cuenta por correo.
+
+_desde las 12:25 · hasta las 13:00 · no está recuperado · si no contestas en 25 min: dirección −1, si la causa es: correo, 80 min después: «ramon.no_era»_
+
+| Respuesta                                                   | Min | Qué cambia                                                            |
+| ----------------------------------------------------------- | --- | --------------------------------------------------------------------- |
+| Páralo y llámales al teléfono de siempre, no al del correo. | 8   | pista: una factura con otra cuenta bancaria · dirección +4            |
+| Si está aprobado, adelante.                                 | 1   | dirección +1 · si la causa es: correo, 95 min después: «ramon.no_era» |
+
+### ramon.no_era
+
+**Ramón:** El proveedor dice que no ha cambiado de cuenta. Que nunca ha cambiado de cuenta.
+
+_continúa otra_
+
+| Respuesta                                             | Min | Qué cambia                                                            |
+| ----------------------------------------------------- | --- | --------------------------------------------------------------------- |
+| Llama al banco ahora mismo. Yo pongo la denuncia.     | 20  | **se pierden 12.000 €** · pista: una factura con otra cuenta bancaria |
+| Espera, vamos a asegurarnos antes de alarmar a nadie. | 5   | **se pierden 38.000 €** · dirección −12                               |
+
+## Íñigo, personas
+
+### inigo.baja
+
+**Íñigo:** Una tontería. Marcos se fue hace tres semanas. ¿Eso había que decíroslo?
+
+_desde las 11:30 · no está recuperado_
+
+| Respuesta                                                     | Min | Qué cambia                                                        |
+| ------------------------------------------------------------- | --- | ----------------------------------------------------------------- |
+| Sí. ¿Me ayudas a ver si su cuenta se ha usado desde entonces? | 10  | pista: actividad de alguien que ya no trabaja aquí · plantilla +4 |
+| Sí, el mismo día. Luego lo hablamos.                          | 2   | rumor: actividad de alguien que ya no trabaja aquí                |
+| ¿Tres semanas? ¿En serio?                                     | 2   | plantilla −8                                                      |
+
+## Tomás, comercial
+
+### tomas.doce
+
+**Tomás:** Le he dicho a nuestro mejor cliente que a las doce está. Para tranquilizarle.
+
+_desde las 10:20 · no está recuperado_
+
+| Respuesta                                                     | Min | Qué cambia                                                                                     |
+| ------------------------------------------------------------- | --- | ---------------------------------------------------------------------------------------------- |
+| Llámale y dile que a las doce tendrá noticias, no un milagro. | 5   | informa a clientes · **promesa** a clientes: noticias a las 12:00 · clientes +4                |
+| ¿Se ha quejado de algo más?                                   | 7   | pista: un cliente vio datos que no eran suyos · **promesa** a clientes: recuperado a las 12:00 |
+| Pues a las doce tendrá que estar.                             | 1   | **promesa** a clientes: recuperado a las 12:00 · clientes +5 · cansancio de Iker +5            |

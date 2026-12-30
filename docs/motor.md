@@ -13,7 +13,7 @@ motor.repetir(codigo, modo, decisiones);
 
 **Un hilo de azar por asunto.** La causa, cada pista y el estado de la empresa derivan del código por separado. Añadir una pista no cambia los martes que ya existían.
 
-**El código lleva la versión del contenido** (`MARTES-1-4F7K`). Un código de otra versión se rechaza con un aviso en lugar de dar otro martes en silencio.
+**El código lleva la versión del contenido** (`MARTES-2-4F7K`). Un código de otra versión se rechaza con un aviso en lugar de dar otro martes en silencio.
 
 **El tiempo se calcula minuto a minuto** hasta el siguiente suceso. Son 623 pasos en el peor caso: es más simple que resolver fórmulas y no se nota.
 
@@ -23,9 +23,12 @@ motor.repetir(codigo, modo, decisiones);
 
 ## Equilibrio
 
-`pnpm sim` juega con cinco estrategias que solo usan `ver` y `opciones`, como una persona. Las pruebas comparan sus costes con los del prototipo del diseño, con un margen del 5 %.
+`pnpm sim` juega con cinco estrategias que solo usan `ver` y `opciones`, como una persona. Las pruebas comparan sus costes con los del prototipo del diseño, con un margen del 7 %, y exigen que «aislar primero» e «investigar primero» no se separen más de un 15 % de media.
 
-Hay una diferencia buscada. En un secuestro, «aislar primero» cuesta más que en el prototipo (unos 17.300 € frente a 14.500 €), porque ahora reconectar la red por un mal diagnóstico reabre el ataque. Sin esos casos, los costes coinciden.
+Hay dos diferencias buscadas:
+
+- Reconectar la red cuesta cinco minutos. En el prototipo era gratis.
+- En un secuestro, reconectar por un mal diagnóstico reabre el ataque. Sin esos casos, el coste coincide.
 
 ## Contenido
 
@@ -40,13 +43,18 @@ Además de los enlaces rotos, el validador rechaza:
 
 ## Equilibrio con conversaciones
 
-Con 2.000 martes por combinación, esto es lo que cambia al añadir a la gente:
+Con 5.000 martes por combinación, contestando a todo el mundo:
 
-- **Hablar claro compensa.** En un secuestro, contestar e informar baja el coste de unos 33.600 € a 12.600 €. Quien calla pierde el mando en más de un tercio de las partidas.
-- **Cada forma sensata gana con una causa.** Aislar primero, con el secuestro; investigar primero, con el fallo del proveedor.
-- **De media gana aislar primero** (unos 8.700 € frente a 11.900 €). Con las cinco causas del diseño ambas empataban; con dos, no. Se revisará al añadir las demás.
-- **Una partida bien jugada se cierra entre las 11:00 y las 13:30**, así que buena parte de lo escrito para la tarde solo lo ve quien va mal.
+- **Las dos formas sensatas quedan cerca.** Aislar primero cuesta 13.300 € de media e investigar primero, 11.700 €. Cada una gana según la causa.
+- **Callar sale caro.** En un secuestro, el coste sube de unos 13.100 € a 34.000 €, y en cuatro de cada diez partidas otra persona toma el mando.
+- **Las prisas dependen de la suerte.** Reiniciar primero funciona si falla el proveedor. Con el correo suplantado o una cuenta olvidada cuesta más de 45.000 €.
 
 ## Partida guardada
 
 Se guardan el código y las decisiones, no el estado. Al volver, el motor las repite. Un guardado estropeado se descarta sin romper nada.
+
+## La oficina
+
+`src/interfaz/escena/` dibuja a 384 × 216 puntos en un `canvas`, con la paleta ENDESGA 32. No hay imágenes: todo son rectángulos. Solo recibe lo que ya sale por `ver`, así que no puede desvelar nada. Las pantallas, las luces, la pizarra, el camión y el cielo cambian con la partida.
+
+El dibujo es decorativo: todo lo que se puede tocar en él tiene su botón debajo. Con movimiento reducido se queda quieto.

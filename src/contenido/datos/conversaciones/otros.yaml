@@ -1,0 +1,199 @@
+# Ramón, Íñigo y Tomás. Cada uno sabe algo que cree que no importa.
+- id: tomas.doce
+  con: tomas
+  cuando: { desde: '10:20', si: [{ no: { estado: recuperado } }] }
+  texto: Le he dicho a nuestro mejor cliente que a las doce está. Para tranquilizarle.
+  respuestas:
+    - texto: Llámale y dile que a las doce tendrá noticias, no un milagro.
+      postura: claro
+      minutos: 5
+      efectos:
+        - informa: clientes
+        - promesa: { a: clientes, que: noticias, hora: '12:00' }
+        - confianza: { quien: clientes, suma: 4 }
+    - texto: ¿Se ha quejado de algo más?
+      postura: preguntar
+      minutos: 7
+      efectos:
+        - pista: { id: datos_ajenos, fuente: vio }
+        - promesa: { a: clientes, que: recuperado, hora: '12:00' }
+    - texto: Pues a las doce tendrá que estar.
+      postura: prometer
+      minutos: 1
+      efectos:
+        - promesa: { a: clientes, que: recuperado, hora: '12:00' }
+        - confianza: { quien: clientes, suma: 5 }
+        - cansancio: { quien: iker, suma: 5 }
+
+- id: inigo.baja
+  con: inigo
+  cuando: { desde: '11:30', si: [{ no: { estado: recuperado } }] }
+  texto: Una tontería. Marcos se fue hace tres semanas. ¿Eso había que decíroslo?
+  respuestas:
+    - texto: Sí. ¿Me ayudas a ver si su cuenta se ha usado desde entonces?
+      postura: preguntar
+      minutos: 10
+      efectos:
+        - pista: { id: cuenta_antigua, fuente: vio }
+        - confianza: { quien: plantilla, suma: 4 }
+    - texto: Sí, el mismo día. Luego lo hablamos.
+      postura: claro
+      minutos: 2
+      efectos:
+        - pista: { id: cuenta_antigua, fuente: supone }
+    - texto: ¿Tres semanas? ¿En serio?
+      postura: cortar
+      minutos: 2
+      efectos:
+        - confianza: { quien: plantilla, suma: -8 }
+
+- id: ramon.pago
+  con: ramon
+  cuando: { desde: '12:25', hasta: '13:00', si: [{ no: { estado: recuperado } }] }
+  texto: A la una sale un pago de 38.000 €. El proveedor nos cambió la cuenta por correo.
+  respuestas:
+    - texto: Páralo y llámales al teléfono de siempre, no al del correo.
+      postura: claro
+      minutos: 8
+      efectos:
+        - pista: { id: factura_cambiada, fuente: vio }
+        - confianza: { quien: direccion, suma: 4 }
+    - texto: Si está aprobado, adelante.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - confianza: { quien: direccion, suma: 1 }
+        - si: { causa: correo }
+          entonces:
+            - programar: { conversacion: ramon.no_era, en: 95 }
+  espera:
+    minutos: 25
+    efectos:
+      - confianza: { quien: direccion, suma: -1 }
+      - si: { causa: correo }
+        entonces:
+          - programar: { conversacion: ramon.no_era, en: 80 }
+
+- id: ramon.no_era
+  con: ramon
+  solo_enlazada: true
+  texto: El proveedor dice que no ha cambiado de cuenta. Que nunca ha cambiado de cuenta.
+  respuestas:
+    - texto: Llama al banco ahora mismo. Yo pongo la denuncia.
+      postura: claro
+      minutos: 20
+      efectos:
+        - perdida: 12000
+        - pista: { id: factura_cambiada, fuente: vio }
+    - texto: Espera, vamos a asegurarnos antes de alarmar a nadie.
+      postura: tranquilizar
+      minutos: 5
+      efectos:
+        - perdida: 38000
+        - confianza: { quien: direccion, suma: -12 }
+
+# --- La tarde: funciona, pero no ha terminado -----------------------------------------------
+
+- id: lola.aplauso
+  con: lola
+  cuando: { si: [{ estado: recuperado }] }
+  texto: En almacén han aplaudido. Paco dice que ha sido el reinicio.
+  respuestas:
+    - texto: Dile que gracias por avisar pronto. Eso sí que ayudó.
+      postura: claro
+      minutos: 3
+      efectos:
+        - confianza: { quien: plantilla, suma: 8 }
+        - informa: plantilla
+    - texto: Paco no ha arreglado nada.
+      postura: cortar
+      minutos: 1
+      efectos:
+        - confianza: { quien: plantilla, suma: -8 }
+
+- id: nuria.ya_esta
+  con: nuria
+  cuando: { si: [{ hablado: lola.aplauso }] }
+  texto: ¿Ya está? ¿Puedo escribir a los clientes que todo ha vuelto a la normalidad?
+  respuestas:
+    - texto: Funciona. Diles eso, y que mañana les contaremos qué ha pasado.
+      postura: claro
+      minutos: 8
+      efectos:
+        - informa: clientes
+        - informa: direccion
+        - confianza: { quien: clientes, suma: 8 }
+        - confianza: { quien: direccion, suma: 6 }
+    - texto: Sí, escríbeles que ha sido una tontería.
+      postura: tranquilizar
+      minutos: 2
+      efectos:
+        - informa: clientes
+        - informa: direccion
+        - confianza: { quien: clientes, suma: -6 }
+    - texto: Espera a que lo confirme del todo.
+      postura: cortar
+      minutos: 1
+      efectos:
+        - informa: direccion
+        - confianza: { quien: direccion, suma: 1 }
+
+- id: iker.que_apuntamos
+  con: iker
+  cuando: { si: [{ hablado: nuria.ya_esta }] }
+  texto: Funciona. ¿Nos vamos a casa o apuntamos cómo hemos llegado hasta aquí?
+  respuestas:
+    - texto: Media hora los tres, sin culpables, mientras nos acordamos.
+      postura: claro
+      minutos: 30
+      efectos:
+        - marca: repaso
+        - confianza: { quien: plantilla, suma: 6 }
+        - confianza: { quien: direccion, suma: 4 }
+    - texto: Vete a casa. Lo escribo yo y lo repasáis mañana.
+      postura: tranquilizar
+      minutos: 15
+      efectos:
+        - marca: repaso
+        - cansancio: { quien: iker, suma: -25 }
+        - confianza: { quien: plantilla, suma: 5 }
+    - texto: Mañana. Si nos acordamos.
+      postura: cortar
+      minutos: 1
+      efectos:
+        - cansancio: { quien: iker, suma: -10 }
+
+- id: nuria.datos
+  con: nuria
+  cuando: { si: [{ hablado: iker.que_apuntamos }] }
+  texto: Una última cosa. ¿Han salido datos de alguien? ¿Hay que avisar a alguien?
+  respuestas:
+    - texto: Lo reviso ahora. Si hay riesgo para las personas, tenemos 72 horas para notificarlo.
+      postura: claro
+      minutos: 20
+      efectos:
+        - marca: datos_revisados
+        - confianza: { quien: direccion, suma: 6 }
+        - confianza: { quien: clientes, suma: 4 }
+    - texto: No creo.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - confianza: { quien: direccion, suma: -4 }
+
+- id: nuria.gracias
+  con: nuria
+  cuando: { si: [{ marca: repaso }, { marca: datos_revisados }] }
+  texto: He leído lo vuestro de un tirón y lo he entendido. Eso no me pasa nunca.
+  respuestas:
+    - texto: Entonces apunta lo que nos falta, que mañana te pido presupuesto.
+      postura: claro
+      minutos: 5
+      efectos:
+        - confianza: { quien: direccion, suma: 8 }
+    - texto: Gracias. Ha sido el equipo.
+      postura: claro
+      minutos: 2
+      efectos:
+        - confianza: { quien: plantilla, suma: 8 }
+        - confianza: { quien: direccion, suma: 3 }

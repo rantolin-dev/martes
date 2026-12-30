@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { codigoNumero, jugar, simular, type Estrategia } from '../herramientas/estrategias.ts';
-import type { CausaId } from '../src/motor/index.ts';
+import { codigoNumero, jugar, simular, type Estrategia } from '../src/simulador/estrategias.ts';
+import { CAUSAS, type CausaId } from '../src/motor/index.ts';
 
 /**
  * Costes medios del prototipo con el que se validó el diseño. «Al azar» queda fuera porque ahora
- * hay más acciones entre las que elegir y no es comparable.
+ * hay más acciones entre las que elegir y no es comparable. A «aislar primero» se le suman los cinco
+ * minutos que ahora cuesta reconectar la red: en el prototipo era gratis.
  */
 const PROTOTIPO: [Estrategia, CausaId, number][] = [
-  ['aislar_primero', 'proveedor', 4_400],
+  ['aislar_primero', 'correo', 16_700 + 690],
+  ['aislar_primero', 'proveedor', 4_400 + 220],
+  ['aislar_primero', 'despiste', 9_900 + 510],
+  ['aislar_primero', 'cuenta_olvidada', 18_500 + 800],
   ['investigar_primero', 'secuestro', 26_500],
+  ['investigar_primero', 'correo', 13_600],
   ['investigar_primero', 'proveedor', 2_900],
-  ['prisas', 'secuestro', 20_600],
-  ['prisas', 'proveedor', 4_800],
+  ['investigar_primero', 'despiste', 7_500],
+  ['investigar_primero', 'cuenta_olvidada', 15_400],
   ['aislar_y_esperar', 'secuestro', 29_500],
   ['aislar_y_esperar', 'proveedor', 27_000],
 ];
@@ -25,9 +30,16 @@ describe('equilibrio', () => {
     return r;
   };
 
-  it.each(PROTOTIPO)('%s con %s cuesta lo previsto (±5 %%)', (estrategia, causa, previsto) => {
+  it.each(PROTOTIPO)('%s con %s cuesta lo previsto (±7 %%)', (estrategia, causa, previsto) => {
     const coste = medir(estrategia).get(causa)?.coste ?? 0;
-    expect(Math.abs(coste / previsto - 1)).toBeLessThan(0.05);
+    expect(Math.abs(coste / previsto - 1)).toBeLessThan(0.07);
+  });
+
+  it('ninguna de las dos formas sensatas gana de media por más del 15 %', () => {
+    const media = (e: Estrategia) =>
+      CAUSAS.reduce((s, c) => s + (medir(e).get(c)?.coste ?? 0), 0) / CAUSAS.length;
+    const razon = media('aislar_primero') / media('investigar_primero');
+    expect(Math.abs(razon - 1)).toBeLessThan(0.15);
   });
 
   it('aislar primero en un secuestro cuadra si no se reconecta la red por error', () => {

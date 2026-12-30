@@ -1,4 +1,14 @@
-import type { Animo, CausaId, Contenido, Motivo, Publico, Suceso } from '../motor/index.ts';
+import type {
+  Animo,
+  CausaId,
+  Contenido,
+  Hecho,
+  Motivo,
+  Nivel,
+  NotaId,
+  Publico,
+  Suceso,
+} from '../motor/index.ts';
 
 export const CAUSA: Record<CausaId, string> = {
   secuestro: 'Secuestro de archivos',
@@ -103,6 +113,8 @@ export function contar(s: Suceso, c: Contenido): string | undefined {
       return `Cumples lo prometido a ${publico}.`;
     case 'promesa_rota':
       return `No cumples lo prometido a ${publico}.`;
+    case 'perdida':
+      return `Se pierden ${euros(Number(s.sobre))} en un pago a quien no era.`;
     case 'silencio':
       return 'Dirección lleva demasiado sin noticias.';
     case 'cierre':
@@ -115,9 +127,66 @@ export function contar(s: Suceso, c: Contenido): string | undefined {
       const respuesta = c.conversaciones.find((x) => x.id === s.sobre)?.respuestas[
         s.respuesta ?? 0
       ];
-      return respuesta && `A ${quien}: «${respuesta.texto.replace(/[«»]/g, '”')}»`;
+      return (
+        respuesta && `A ${quien}: «${respuesta.texto.replaceAll('«', '“').replaceAll('»', '”')}»`
+      );
     }
     case 'informado':
       return undefined;
+  }
+}
+
+export const NOTA: Record<NotaId, string> = {
+  contencion: 'Contención',
+  continuidad: 'Continuidad',
+  comunicacion: 'Comunicación',
+  pruebas: 'Pruebas',
+  personas: 'Personas',
+};
+export const NIVEL: Record<Nivel, string> = { 0: 'Mal', 1: 'Justo', 2: 'Bien', 3: 'Muy bien' };
+
+export const veces = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
+
+/** Cada nota se justifica con lo que ocurrió, no con un número. */
+export function explicar(h: Hecho, c: Contenido): string {
+  switch (h.tipo) {
+    case 'contenido':
+      return `El problema quedó parado a las ${hora(h.minuto)}.`;
+    case 'nunca_contenido':
+      return 'Nadie llegó a pararlo.';
+    case 'nada_que_contener':
+      return 'No había ningún ataque que parar.';
+    case 'aislado_de_mas':
+      return `La red estuvo aislada ${veces(h.minutos, 'minuto', 'minutos')} sin necesidad.`;
+    case 'reabierto':
+      return 'Reconectar la red antes de tiempo lo volvió a abrir.';
+    case 'alcance':
+      return `El daño llegó al ${h.puntos} %.`;
+    case 'recuperado':
+      return `Los pedidos volvieron a las ${hora(h.minuto)}.`;
+    case 'sin_recuperar':
+      return 'Los pedidos no volvieron en todo el día.';
+    case 'en_papel':
+      return `Se trabajó en papel desde las ${hora(h.minuto)}.`;
+    case 'promesas':
+      return `${veces(h.cumplidas, 'promesa cumplida', 'promesas cumplidas')} y ${veces(h.rotas, 'rota', 'rotas')}.`;
+    case 'silencios':
+      return `Dirección se quedó sin noticias ${veces(h.veces, 'vez', 'veces')}.`;
+    case 'sin_respuesta':
+      return `${veces(h.veces, 'persona se cansó', 'personas se cansaron')} de esperarte.`;
+    case 'informes':
+      return h.veces
+        ? `Diste noticias ${veces(h.veces, 'vez', 'veces')}.`
+        : 'No diste noticias a nadie.';
+    case 'pruebas_copiadas':
+      return `Se copiaron a las ${hora(h.minuto)}. Mañana se podrá explicar todo.`;
+    case 'pruebas_borradas':
+      return `Se borraron a las ${hora(h.minuto)}, al reiniciar.`;
+    case 'pruebas_intactas':
+      return 'Nadie las borró, pero tampoco se guardó una copia.';
+    case 'plantilla':
+      return `La plantilla acaba con una confianza de ${h.confianza} sobre 100.`;
+    case 'agotada':
+      return `${c.personas.find((p) => p.id === h.quien)?.nombre ?? 'Alguien'} acaba sin poder más.`;
   }
 }

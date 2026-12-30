@@ -308,6 +308,7 @@ export function crearMotor(contenido: Contenido): Motor {
     if ('marca' in x) return p.marcas.includes(x.marca);
     if ('rota' in x) return p.promesas.some((y) => y.a === x.rota && y.cumplida === false);
     if ('oculto' in x) return p.oculto.contenido;
+    if ('causa' in x) return p.oculto.causa === x.causa;
     if ('confianza' in x) {
       const valor = p.confianza[x.confianza.quien];
       return (
@@ -360,6 +361,10 @@ export function crearMotor(contenido: Contenido): Motor {
   /** Abre lo que toque y cierra lo que se ha dejado sin contestar. */
   function atender(p: Partida): boolean {
     let algo = false;
+    // Lo que ya no viene a cuento se retira solo: nadie pregunta cuánto falta si ya funciona.
+    p.pendientes = p.pendientes.filter((x) =>
+      obtener(conversaciones, x.conversacion).cuando.si.every((y) => cumple(p, y)),
+    );
     for (const x of p.pendientes.filter((y) => (y.caduca ?? Infinity) <= p.minuto)) {
       const conv = obtener(conversaciones, x.conversacion);
       p.pendientes = p.pendientes.filter((y) => y !== x);
@@ -393,7 +398,10 @@ export function crearMotor(contenido: Contenido): Motor {
       } else if ('borra_pruebas' in x) borrarPruebas(p, porque, conv.con);
       else if ('copia_pruebas' in x) copiarPruebas(p, porque, conv.con);
       else if ('en_papel' in x) pasarAPapel(p, porque, conv.con);
-      else if ('promesa' in x) {
+      else if ('perdida' in x) {
+        p.oculto.coste.otros += x.perdida;
+        anotar(p, 'perdida', [porque], { sobre: String(x.perdida), quien: conv.con });
+      } else if ('promesa' in x) {
         const { a, que, hora, en } = x.promesa;
         const suceso = anotar(p, 'promesa', [porque], { sobre: a, quien: conv.con });
         const vence = Math.min(ajustes.fin, Math.max(p.minuto + 1, hora ?? p.minuto + (en ?? 0)));
@@ -472,7 +480,7 @@ export function crearMotor(contenido: Contenido): Motor {
     anotar(p, motivo, porque);
     // Cerrar antes de tiempo no detiene el daño: el resto del día también cuenta.
     while (p.minuto < ajustes.fin) pasaUnMinuto(p);
-    const { servicio: porServicio, alcance } = p.oculto.coste;
+    const { servicio: porServicio, alcance, otros } = p.oculto.coste;
     p.fin = {
       motivo,
       recuperado: p.recuperado,
@@ -481,7 +489,8 @@ export function crearMotor(contenido: Contenido): Motor {
       coste: {
         servicio: Math.round(porServicio),
         alcance: Math.round(alcance),
-        total: Math.round(porServicio + alcance),
+        otros,
+        total: Math.round(porServicio + alcance + otros),
       },
       confianza: { ...p.confianza },
       promesas: {
@@ -589,7 +598,7 @@ export function crearMotor(contenido: Contenido): Motor {
         copiaMala: crearAzar(codigo, 'empresa:copia').ocurre(ajustes.probCopiaMala),
         alcance: causa.alcanceInicial,
         contenido: causa.detienen.length === 0,
-        coste: { servicio: 0, alcance: 0 },
+        coste: { servicio: 0, alcance: 0, otros: 0 },
       },
       recuperado: false,
       aislada: false,
@@ -627,6 +636,7 @@ export function crearMotor(contenido: Contenido): Motor {
     const p = structuredClone(previa);
     p.decisiones.push({ ...d });
     const porque = [ultimoVisible(p)];
+    const antes = p.registro.length;
 
     switch (d.tipo) {
       case 'asignar': {
@@ -694,6 +704,8 @@ export function crearMotor(contenido: Contenido): Motor {
         terminar(p, 'cierre', porque);
         break;
     }
+    const primero = p.registro[antes];
+    if (primero) primero.decision = p.decisiones.length - 1;
     return p;
   }
 

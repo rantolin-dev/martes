@@ -1,5 +1,5 @@
 # Números del juego. Cambiar uno altera los martes: hay que subir la versión.
-version: 1
+version: 2
 inicio: 9:07
 fin: 19:30
 servicioConFallo: 60

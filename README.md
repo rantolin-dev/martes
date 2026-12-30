@@ -8,13 +8,7 @@ Un simulacro de incidente que se juega en el navegador. Diriges la tecnología d
 
 ## Estado
 
-En construcción. Ya se puede jugar una partida entera, solo con texto.
-
-| Hecho                                      | Pendiente                  |
-| ------------------------------------------ | -------------------------- |
-| Motor, contenido validado y conversaciones | Probarlo con gente         |
-| Pantalla, partida guardada y final         | La oficina en pixel art    |
-| Simulador de equilibrio con conversaciones | Más causas y la caja negra |
+Se puede jugar entero: cinco causas, seis personas, la oficina animada y un final que explica dónde se torció el día. Falta probarlo con gente.
 
 ## Ideas que sostienen el diseño
 
@@ -46,6 +40,7 @@ pnpm comprobar     # todo lo que se exige antes de subir
 src/motor/       reglas puras: sin pantalla, sin reloj real, sin azar suelto
 src/contenido/   datos en YAML, esquemas y validador
 src/interfaz/    pantalla en React; pregunta al motor y no calcula reglas
+src/simulador/   formas de jugar, para medir el equilibrio y para el «¿y si…?»
 herramientas/    simulador y buscador de secretos
 pruebas/
 docs/            cómo funciona el juego y cómo está hecho

@@ -33,6 +33,7 @@ function siendo(x: Condicion): string {
   if ('rota' in x) return `si se rompe una promesa a ${PUBLICO[x.rota]}`;
   if ('estado' in x) return ESTADO[x.estado];
   if ('oculto' in x) return 'el problema está contenido';
+  if ('causa' in x) return `la causa es: ${x.causa.replaceAll('_', ' ')}`;
   return `confianza de ${PUBLICO[x.confianza.quien]}`;
 }
 function cambia(x: Efecto): string {
@@ -44,6 +45,7 @@ function cambia(x: Efecto): string {
   if ('borra_pruebas' in x) return '**borra pruebas**';
   if ('copia_pruebas' in x) return 'guarda las pruebas';
   if ('en_papel' in x) return 'se trabaja en papel';
+  if ('perdida' in x) return `**se pierden ${x.perdida.toLocaleString('es-ES')} €**`;
   if ('pista' in x) return `${x.pista.fuente === 'vio' ? 'pista' : 'rumor'}: ${pista(x.pista.id)}`;
   if ('programar' in x) return `${x.programar.en} min después: «${x.programar.conversacion}»`;
   if ('promesa' in x) {

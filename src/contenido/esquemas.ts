@@ -62,6 +62,7 @@ export const condicion: z.ZodType<Condicion> = z.lazy(() =>
     }),
     z.strictObject({ estado: z.enum(['recuperado', 'aislada', 'en_papel', 'copia_sin_probar']) }),
     z.strictObject({ oculto: z.literal('contenido') }),
+    z.strictObject({ causa: z.enum(CAUSAS) }),
     z.strictObject({ no: condicion }),
   ]),
 ) as z.ZodType<Condicion>;
@@ -89,6 +90,7 @@ export const efecto: z.ZodType<Efecto> = z.lazy(() =>
     z.strictObject({ borra_pruebas: z.literal(true) }),
     z.strictObject({ copia_pruebas: z.literal(true) }),
     z.strictObject({ en_papel: z.literal(true) }),
+    z.strictObject({ perdida: z.number().int().min(1) }),
     z.strictObject({ marca: id }),
     z.strictObject({
       si: condicion,

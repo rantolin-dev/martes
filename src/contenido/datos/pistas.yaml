@@ -1,4 +1,4 @@
-# Probabilidad de encontrar cada pista según la causa. Incluye las que aún no se juegan.
+# Probabilidad de encontrar cada pista según la causa.
 - id: archivos_raros
   nombre: Archivos con una extensión rara
   fragil: true
