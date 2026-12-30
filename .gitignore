@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Nada local ni privado llega al repositorio.
+.env*
+.dev.vars
+.privado/
+.claude/settings.local.json

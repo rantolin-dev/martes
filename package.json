@@ -1,0 +1,34 @@
+{
+  "name": "martes",
+  "version": "0.1.0",
+  "description": "Un martes cualquiera: simulacro de incidente que se juega en el navegador",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "tipos": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "formato": "prettier --write .",
+    "test": "vitest run",
+    "sim": "tsx herramientas/simulador.ts",
+    "secretos": "node herramientas/buscar-secretos.mjs",
+    "comprobar": "pnpm secretos && pnpm tipos && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "fast-check": "^5.0.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

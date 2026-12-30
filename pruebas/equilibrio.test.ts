@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { codigoNumero, jugar, simular, type Estrategia } from '../herramientas/estrategias.ts';
+import type { CausaId } from '../src/motor/index.ts';
+
+/**
+ * Costes medios del prototipo con el que se validó el diseño. «Al azar» queda fuera porque ahora
+ * hay más acciones entre las que elegir y no es comparable.
+ */
+const PROTOTIPO: [Estrategia, CausaId, number][] = [
+  ['aislar_primero', 'proveedor', 4_400],
+  ['investigar_primero', 'secuestro', 26_500],
+  ['investigar_primero', 'proveedor', 2_900],
+  ['prisas', 'secuestro', 20_600],
+  ['prisas', 'proveedor', 4_800],
+  ['aislar_y_esperar', 'secuestro', 29_500],
+  ['aislar_y_esperar', 'proveedor', 27_000],
+];
+const PARTIDAS = 8000;
+
+describe('equilibrio', () => {
+  const resultados = new Map<Estrategia, ReturnType<typeof simular>>();
+  const medir = (e: Estrategia) => {
+    const r = resultados.get(e) ?? simular(e, PARTIDAS);
+    resultados.set(e, r);
+    return r;
+  };
+
+  it.each(PROTOTIPO)('%s con %s cuesta lo previsto (±5 %%)', (estrategia, causa, previsto) => {
+    const coste = medir(estrategia).get(causa)?.coste ?? 0;
+    expect(Math.abs(coste / previsto - 1)).toBeLessThan(0.05);
+  });
+
+  it('aislar primero en un secuestro cuadra si no se reconecta la red por error', () => {
+    // El prototipo aislaba dos veces (15 min, unos 650 €) y no sabía reabrir el ataque.
+    const costes: number[] = [];
+    for (let i = 0; i < PARTIDAS; i++) {
+      const p = jugar(codigoNumero(i), 'aislar_primero');
+      if (p.fin?.causa !== 'secuestro' || p.registro.some((s) => s.tipo === 'reabierto')) continue;
+      costes.push(p.fin.coste.total);
+    }
+    const media = costes.reduce((a, b) => a + b, 0) / costes.length;
+    expect(Math.abs(media / (14_500 - 650) - 1)).toBeLessThan(0.05);
+  });
+
+  it('pensar compensa y ninguna de las dos formas sensatas gana siempre', () => {
+    const coste = (e: Estrategia, c: CausaId) => medir(e).get(c)?.coste ?? 0;
+    expect(coste('aislar_primero', 'secuestro')).toBeLessThan(
+      coste('investigar_primero', 'secuestro'),
+    );
+    expect(coste('investigar_primero', 'proveedor')).toBeLessThan(
+      coste('aislar_primero', 'proveedor'),
+    );
+  });
+
+  it('la causa se puede deducir al menos en el 95 % de los martes', () => {
+    for (const r of medir('investigar_primero').values()) expect(r.aciertos).toBeGreaterThan(0.95);
+  });
+});
