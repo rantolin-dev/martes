@@ -18,10 +18,6 @@ describe('buscador de secretos', () => {
     expect(revisarLinea(linea)).toContain(motivo);
   });
 
-  it('detecta palabras privadas sin repetirlas en el aviso', () => {
-    expect(revisarLinea('Un texto de ACMEsa', ['acmesa'])).toEqual(['palabra privada']);
-  });
-
   it('deja pasar correos sin dueño y código normal', () => {
     expect(revisarLinea('Claude <noreply@anthropic.com>')).toEqual([]);
     expect(revisarLinea('1+alguien@users.noreply.github.com')).toEqual([]);

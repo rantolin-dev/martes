@@ -1,0 +1,121 @@
+# Iker, sistemas. Rápido y muy bueno. Arregla primero y lo cuenta después.
+- id: iker.reiniciar
+  con: iker
+  cuando: { desde: '9:12' }
+  texto: Dame cinco minutos y reinicio el servidor. Nueve de cada diez veces es eso.
+  respuestas:
+    - texto: ¿Y la décima?
+      postura: preguntar
+      minutos: 4
+      efectos:
+        - confianza: { quien: plantilla, suma: 2 }
+      sigue: iker.decima
+    - texto: Antes de tocar nada, guarda una copia de lo que hay.
+      postura: claro
+      minutos: 12
+      efectos:
+        - copia_pruebas: true
+        - confianza: { quien: plantilla, suma: 3 }
+    - texto: Venga, reinicia.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - borra_pruebas: true
+        - cansancio: { quien: iker, suma: 5 }
+
+- id: iker.decima
+  con: iker
+  solo_enlazada: true
+  texto: La décima borras justo lo que te habría dicho qué pasaba. Vale, no reinicio.
+  respuestas:
+    - texto: Mira los accesos de esta noche, a ver qué te cuentan.
+      postura: claro
+      minutos: 2
+      efectos:
+        - pista: { id: entradas_madrugada, fuente: supone }
+    - texto: Haz lo que veas, pero ve contándomelo.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - confianza: { quien: plantilla, suma: 4 }
+
+- id: iker.copias
+  con: iker
+  cuando: { desde: '10:00', si: [{ estado: copia_sin_probar }, { no: { estado: recuperado } }] }
+  texto: Copias hay, se hacen todas las noches. Probarlas… probarlas es otro tema.
+  respuestas:
+    - texto: ¿Cuándo se restauró una por última vez?
+      postura: preguntar
+      minutos: 5
+      efectos:
+        - confianza: { quien: plantilla, suma: 2 }
+      sigue: iker.copias_nunca
+    - texto: En cuanto alguien esté libre, probamos una.
+      postura: claro
+      minutos: 2
+      efectos:
+        - confianza: { quien: plantilla, suma: 3 }
+    - texto: Si se hacen, funcionarán.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - marca: fe_en_las_copias
+
+- id: iker.recaida
+  con: iker
+  cuando: { si: [{ visto: recaida }] }
+  texto: Lo he dejado perfecto y se ha vuelto a romper. Aquí hay alguien más tocando.
+  respuestas:
+    - texto: Lo hemos arreglado sin cerrar la puerta. Primero cortar, luego arreglar.
+      postura: claro
+      minutos: 5
+      efectos:
+        - confianza: { quien: plantilla, suma: 5 }
+        - pista: { id: entradas_madrugada, fuente: vio }
+    - texto: ¿Qué has tocado?
+      postura: cortar
+      minutos: 5
+      efectos:
+        - confianza: { quien: plantilla, suma: -12 }
+        - cansancio: { quien: iker, suma: 10 }
+    - texto: Repítelo. A la segunda irá.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - cansancio: { quien: iker, suma: 10 }
+        - confianza: { quien: plantilla, suma: -4 }
+
+- id: iker.copias_nunca
+  con: iker
+  solo_enlazada: true
+  texto: Restaurar, lo que se dice restaurar… El informe sale en verde. Eso cuenta, ¿no?
+  respuestas:
+    - texto: Verde significa que se copia, no que se pueda usar. Hay que probarla.
+      postura: claro
+      minutos: 3
+      efectos:
+        - confianza: { quien: plantilla, suma: 3 }
+        - cansancio: { quien: iker, suma: 3 }
+    - texto: Confiemos en el verde.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - marca: fe_en_las_copias
+
+- id: iker.copia_mala
+  con: iker
+  cuando: { si: [{ visto: copia_defectuosa }, { marca: fe_en_las_copias }] }
+  texto: La copia de anoche no abre. Voy a por la anterior. Hora y media más.
+  respuestas:
+    - texto: Culpa mía, había que probarla. ¿Qué necesitas?
+      postura: claro
+      minutos: 3
+      efectos:
+        - confianza: { quien: plantilla, suma: 8 }
+        - cansancio: { quien: iker, suma: -8 }
+    - texto: ¿No me dijiste que se hacían bien?
+      postura: cortar
+      minutos: 3
+      efectos:
+        - confianza: { quien: plantilla, suma: -12 }
+        - cansancio: { quien: iker, suma: 10 }

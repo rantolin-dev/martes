@@ -10,12 +10,13 @@ Un simulacro de incidente que se juega en el navegador. Diriges la tecnología d
 
 En construcción. El motor ya simula un martes entero; todavía no hay interfaz.
 
-| Hecho                                    | Pendiente                            |
-| ---------------------------------------- | ------------------------------------ |
-| Azar con semilla y código de partida     | Conversaciones, promesas y confianza |
-| Reloj, equipo y registro causal          | Guion                                |
-| Pistas, contención, recuperación y coste | Interfaz y partida guardada          |
-| Simulador de equilibrio                  | La oficina en pixel art              |
+| Hecho                                    | Pendiente                                |
+| ---------------------------------------- | ---------------------------------------- |
+| Azar con semilla y código de partida     | Revisión del guion                       |
+| Reloj, equipo y registro causal          | Interfaz y partida guardada              |
+| Pistas, contención, recuperación y coste | Equilibrio con las conversaciones dentro |
+| Contenido en YAML con validador          | La oficina en pixel art                  |
+| Conversaciones, promesas y confianza     |                                          |
 
 ## Ideas que sostienen el diseño
 
@@ -31,6 +32,8 @@ Hace falta Node 22.18 o posterior y pnpm 12.
 ```bash
 pnpm install
 pnpm test          # pruebas del motor, de equilibrio y del buscador de secretos
+pnpm contenido     # valida los YAML y genera lo que usa el juego
+pnpm guion         # escribe docs/guion.md para leer las conversaciones seguidas
 pnpm sim 4000      # cuánto cuesta cada forma de jugar
 pnpm comprobar     # todo lo que se exige antes de subir
 ```
@@ -41,7 +44,7 @@ pnpm comprobar     # todo lo que se exige antes de subir
 
 ```
 src/motor/       reglas puras: sin pantalla, sin reloj real, sin azar suelto
-src/contenido/   causas, pistas y acciones
+src/contenido/   datos en YAML, esquemas y validador
 herramientas/    simulador y buscador de secretos
 pruebas/
 docs/            cómo funciona el juego y cómo está hecho

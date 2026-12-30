@@ -1,0 +1,109 @@
+# Probabilidad de encontrar cada pista según la causa. Incluye las que aún no se juegan.
+- id: archivos_raros
+  nombre: Archivos con una extensión rara
+  fragil: true
+  segun:
+    secuestro: 0.95
+    correo: 0.02
+    proveedor: 0.02
+    despiste: 0.02
+    cuenta_olvidada: 0.05
+- id: nota_rescate
+  nombre: Una nota de rescate
+  fragil: true
+  segun:
+    secuestro: 0.6
+    correo: 0.02
+    proveedor: 0.02
+    despiste: 0.02
+    cuenta_olvidada: 0.05
+- id: entradas_madrugada
+  nombre: Entradas de madrugada
+  fragil: true
+  segun:
+    secuestro: 0.75
+    correo: 0.8
+    proveedor: 0.05
+    despiste: 0.05
+    cuenta_olvidada: 0.9
+- id: entradas_otro_pais
+  nombre: Entradas desde otro país
+  fragil: false
+  segun:
+    secuestro: 0.6
+    correo: 0.8
+    proveedor: 0.03
+    despiste: 0.03
+    cuenta_olvidada: 0.1
+- id: reenvio_correo
+  nombre: Reglas de reenvío en un buzón
+  fragil: false
+  segun:
+    secuestro: 0.1
+    correo: 0.9
+    proveedor: 0.03
+    despiste: 0.05
+    cuenta_olvidada: 0.05
+- id: factura_cambiada
+  nombre: Una factura con otra cuenta bancaria
+  fragil: false
+  segun:
+    secuestro: 0.05
+    correo: 0.85
+    proveedor: 0.05
+    despiste: 0.05
+    cuenta_olvidada: 0.05
+- id: averia_publicada
+  nombre: Un aviso de avería del proveedor
+  fragil: false
+  segun:
+    secuestro: 0.05
+    correo: 0.05
+    proveedor: 0.9
+    despiste: 0.05
+    cuenta_olvidada: 0.05
+- id: version_nueva
+  nombre: Una versión nueva instalada anoche
+  fragil: false
+  segun:
+    secuestro: 0.2
+    correo: 0.2
+    proveedor: 0.95
+    despiste: 0.2
+    cuenta_olvidada: 0.2
+- id: datos_ajenos
+  nombre: Un cliente vio datos que no eran suyos
+  fragil: false
+  segun:
+    secuestro: 0.1
+    correo: 0.15
+    proveedor: 0.03
+    despiste: 0.75
+    cuenta_olvidada: 0.25
+- id: permisos_cambiados
+  nombre: Permisos cambiados en una carpeta
+  fragil: false
+  segun:
+    secuestro: 0.05
+    correo: 0.05
+    proveedor: 0.1
+    despiste: 0.95
+    cuenta_olvidada: 0.1
+- id: cuenta_antigua
+  nombre: Actividad de alguien que ya no trabaja aquí
+  fragil: false
+  segun:
+    secuestro: 0.05
+    correo: 0.05
+    proveedor: 0.03
+    despiste: 0.05
+    cuenta_olvidada: 0.95
+- id: borrado_masivo
+  nombre: Un borrado masivo
+  fragil: true
+  segun:
+    secuestro: 0.35
+    correo: 0.05
+    proveedor: 0.05
+    despiste: 0.15
+    cuenta_olvidada: 0.85

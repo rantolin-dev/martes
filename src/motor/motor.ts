@@ -2,25 +2,32 @@ import { crearAzar } from './azar.ts';
 import { leerCodigo } from './codigo.ts';
 import {
   CAUSAS,
+  PUBLICOS,
+  type Animo,
   type Accion,
   type Causa,
   type CausaId,
+  type Condicion,
   type Contenido,
+  type Conversacion,
   type Decision,
+  type Efecto,
   type EntradaPizarra,
   type Final,
   type Modo,
   type Motivo,
   type Opcion,
+  type Pendiente,
   type Partida,
   type PersonaId,
+  type Publico,
   type Suceso,
   type Tarea,
   type TipoSuceso,
   type Vista,
 } from './tipos.ts';
 
-type DatosSuceso = Partial<Pick<Suceso, 'visible' | 'sobre' | 'quien'>>;
+type DatosSuceso = Partial<Pick<Suceso, 'visible' | 'sobre' | 'quien' | 'respuesta'>>;
 
 export type Motor = {
   /** Prepara el martes que corresponde a un código. Lanza un error si el código no es válido. */
@@ -39,13 +46,17 @@ export const mismaDecision = (a: Decision, b: Decision): boolean =>
   a.tipo === b.tipo &&
   ('persona' in a ? a.persona : '') === ('persona' in b ? b.persona : '') &&
   ('accion' in a ? a.accion : '') === ('accion' in b ? b.accion : '') &&
-  ('causa' in a ? a.causa : '') === ('causa' in b ? b.causa : '');
+  ('causa' in a ? a.causa : '') === ('causa' in b ? b.causa : '') &&
+  ('conversacion' in a ? `${a.conversacion}/${a.respuesta}` : '') ===
+    ('conversacion' in b ? `${b.conversacion}/${b.respuesta}` : '');
 
 export function crearMotor(contenido: Contenido): Motor {
   const { ajustes } = contenido;
   const acciones = new Map(contenido.acciones.map((a) => [a.id, a]));
   const pistas = new Map(contenido.pistas.map((x) => [x.id, x]));
   const causas = new Map(contenido.causas.map((c) => [c.id, c]));
+  const conversaciones = new Map(contenido.conversaciones.map((c) => [c.id, c]));
+  const equipo = contenido.personas.filter((x) => x.tareas);
 
   const obtener = <K, V>(mapa: Map<K, V>, id: K): V => {
     const valor = mapa.get(id);
@@ -100,6 +111,7 @@ export function crearMotor(contenido: Contenido): Motor {
     }
   }
 
+  /** Un minuto de daño, servicio y cansancio. No abre ni termina nada. */
   function pasaUnMinuto(p: Partida): void {
     p.minuto += 1;
     p.oculto.coste.servicio += ((100 - servicio(p)) / 100) * (ajustes.eurosHora / 60);
@@ -118,6 +130,10 @@ export function crearMotor(contenido: Contenido): Motor {
 
   function buscar(p: Partida, ids: string[], quien: PersonaId, tarea: number): void {
     for (const id of ids) {
+      // Lo que ya se sabe no se pierde por volver a mirar.
+      if (p.pizarra.some((e) => e.pista === id && e.estado !== 'rumor' && e.estado !== 'perdida')) {
+        continue;
+      }
       const pista = obtener(pistas, id);
       const previa = p.pizarra.findIndex((e) => e.pista === id);
       if (previa >= 0) p.pizarra.splice(previa, 1);
@@ -131,6 +147,23 @@ export function crearMotor(contenido: Contenido): Motor {
       const suceso = anotar(p, `pista_${estado}`, porque, { sobre: id, quien });
       p.pizarra.push({ pista: id, estado, suceso });
     }
+  }
+
+  function copiarPruebas(p: Partida, porque: number, quien: PersonaId): void {
+    if (p.pruebas === 'intactas') p.pruebas = 'copiadas';
+    anotar(p, 'pruebas_copiadas', [porque], { quien });
+  }
+
+  function pasarAPapel(p: Partida, porque: number, quien: PersonaId): void {
+    if (p.enPapel || p.recuperado) return;
+    p.enPapel = true;
+    anotar(p, 'en_papel', [porque], { quien });
+  }
+
+  function borrarPruebas(p: Partida, porque: number, quien: PersonaId): void {
+    if (p.pruebas !== 'intactas') return;
+    p.pruebas = 'borradas';
+    anotar(p, 'pruebas_borradas', [porque], { visible: false, quien });
   }
 
   function reparar(p: Partida, accion: Accion, quien: PersonaId, tarea: number): void {
@@ -180,8 +213,7 @@ export function crearMotor(contenido: Contenido): Motor {
         buscar(p, efecto.pistas, quien, fin);
         break;
       case 'copiar_pruebas':
-        if (p.pruebas === 'intactas') p.pruebas = 'copiadas';
-        anotar(p, 'pruebas_copiadas', [fin], { quien });
+        copiarPruebas(p, fin, quien);
         break;
       case 'medida':
         if (efecto.aisla) {
@@ -207,10 +239,7 @@ export function crearMotor(contenido: Contenido): Motor {
         break;
       }
       case 'reiniciar':
-        if (p.pruebas === 'intactas') {
-          p.pruebas = 'borradas';
-          anotar(p, 'pruebas_borradas', [fin], { visible: false, quien });
-        }
+        borrarPruebas(p, fin, quien);
         anotar(p, 'sin_efecto', [fin], { sobre: accion.id, quien });
         break;
       case 'probar_copia':
@@ -218,12 +247,169 @@ export function crearMotor(contenido: Contenido): Motor {
         anotar(p, 'copia_probada', [fin], { sobre: p.copia, quien });
         break;
       case 'papel':
-        p.enPapel = true;
-        anotar(p, 'en_papel', [fin], { quien });
+        pasarAPapel(p, fin, quien);
         break;
       case 'reparar':
         reparar(p, accion, quien, fin);
         break;
+    }
+  }
+
+  // --- Confianza y promesas --------------------------------------------------------------------
+
+  function mover(p: Partida, quien: Publico, suma: number): void {
+    p.confianza[quien] = Math.max(0, Math.min(100, p.confianza[quien] + suma));
+  }
+
+  /** Dar noticias cumple las promesas pendientes de darlas y calma a quien esperaba. */
+  function informar(p: Partida, quien: Publico, porque: number): void {
+    p.informado[quien] = p.minuto;
+    const suceso = anotar(p, 'informado', [porque], { sobre: quien });
+    for (const x of p.promesas) {
+      if (x.a === quien && x.que === 'noticias' && x.cumplida === undefined)
+        cumplir(p, x, true, suceso);
+    }
+  }
+
+  function cumplir(
+    p: Partida,
+    x: Partida['promesas'][number],
+    cumplida: boolean,
+    porque: number,
+  ): void {
+    x.cumplida = cumplida;
+    const { promesaCumplida, promesaRota } = ajustes.confianza;
+    mover(p, x.a, cumplida ? promesaCumplida : promesaRota);
+    anotar(p, cumplida ? 'promesa_cumplida' : 'promesa_rota', [x.suceso, porque], { sobre: x.a });
+  }
+
+  /** Sin noticias, dirección imagina lo peor. */
+  function pesarSilencio(p: Partida): void {
+    const { tras, cada, resta } = ajustes.confianza.silencio;
+    const callado = p.minuto - (p.informado.direccion ?? ajustes.inicio);
+    if (p.recuperado || resta === 0 || callado < tras || (callado - tras) % cada !== 0) return;
+    mover(p, 'direccion', -resta);
+    anotar(p, 'silencio', [informadoPorUltimaVez(p)], { visible: false, sobre: 'direccion' });
+  }
+  const informadoPorUltimaVez = (p: Partida): number =>
+    p.registro.findLast((x) => x.tipo === 'informado' && x.sobre === 'direccion')?.id ?? 0;
+
+  // --- Conversaciones --------------------------------------------------------------------------
+
+  function cumple(p: Partida, x: Condicion): boolean {
+    if ('no' in x) return !cumple(p, x.no);
+    if ('visto' in x) return p.registro.some((e) => e.tipo === x.visto);
+    if ('hablado' in x) {
+      return p.registro.some((e) => e.tipo === 'conversacion' && e.sobre === x.hablado);
+    }
+    if ('hallada' in x) {
+      return p.pizarra.some((e) => e.pista === x.hallada && e.estado === 'hallada');
+    }
+    if ('marca' in x) return p.marcas.includes(x.marca);
+    if ('rota' in x) return p.promesas.some((y) => y.a === x.rota && y.cumplida === false);
+    if ('oculto' in x) return p.oculto.contenido;
+    if ('confianza' in x) {
+      const valor = p.confianza[x.confianza.quien];
+      return (
+        valor < (x.confianza.menos_de ?? Infinity) && valor > (x.confianza.mas_de ?? -Infinity)
+      );
+    }
+    switch (x.estado) {
+      case 'recuperado':
+        return p.recuperado;
+      case 'aislada':
+        return p.aislada;
+      case 'en_papel':
+        return p.enPapel;
+      case 'copia_sin_probar':
+        return p.copia === 'sin_probar';
+    }
+  }
+
+  /** El suceso que ha hecho que alguien quiera hablar, para que la caja negra lo pueda contar. */
+  function motivoDe(p: Partida, conv: Conversacion): number {
+    const sucesos = conv.cuando.si.map((x) => {
+      if ('visto' in x) return ultimo(p, x.visto);
+      if ('hablado' in x) {
+        return (
+          p.registro.findLast((e) => e.tipo === 'conversacion' && e.sobre === x.hablado)?.id ?? 0
+        );
+      }
+      if ('hallada' in x) return p.pizarra.find((e) => e.pista === x.hallada)?.suceso ?? 0;
+      if ('rota' in x) {
+        return p.registro.findLast((e) => e.tipo === 'promesa_rota' && e.sobre === x.rota)?.id ?? 0;
+      }
+      return 0;
+    });
+    return Math.max(0, ...sucesos);
+  }
+
+  const enPlazo = (p: Partida, { cuando }: Conversacion): boolean =>
+    p.minuto >= (cuando.desde ?? 0) &&
+    p.minuto < (cuando.hasta ?? Infinity) &&
+    cuando.si.every((x) => cumple(p, x));
+
+  function abrir(p: Partida, conv: Conversacion, porque: number): void {
+    const suceso = anotar(p, 'quiere_hablar', [porque], { sobre: conv.id, quien: conv.con });
+    if (!p.abiertas.includes(conv.id)) p.abiertas.push(conv.id);
+    const pendiente: Pendiente = { conversacion: conv.id, suceso };
+    if (conv.espera) pendiente.caduca = p.minuto + conv.espera.minutos;
+    p.pendientes.push(pendiente);
+  }
+
+  /** Abre lo que toque y cierra lo que se ha dejado sin contestar. */
+  function atender(p: Partida): boolean {
+    let algo = false;
+    for (const x of p.pendientes.filter((y) => (y.caduca ?? Infinity) <= p.minuto)) {
+      const conv = obtener(conversaciones, x.conversacion);
+      p.pendientes = p.pendientes.filter((y) => y !== x);
+      const suceso = anotar(p, 'sin_respuesta', [x.suceso], { sobre: conv.id, quien: conv.con });
+      aplicarEfectos(p, conv.espera?.efectos ?? [], conv, suceso);
+      algo = true;
+    }
+    for (const conv of contenido.conversaciones) {
+      if (conv.inicia !== 'ellos' || conv.solo_enlazada || p.abiertas.includes(conv.id)) continue;
+      if (!enPlazo(p, conv)) continue;
+      abrir(p, conv, motivoDe(p, conv));
+      algo = true;
+    }
+    return algo;
+  }
+
+  function aplicarEfectos(
+    p: Partida,
+    efectos: readonly Efecto[],
+    conv: Conversacion,
+    porque: number,
+  ): void {
+    for (const x of efectos) {
+      if ('confianza' in x) mover(p, x.confianza.quien, x.confianza.suma);
+      else if ('cansancio' in x) {
+        const estado = persona(p, x.cansancio.quien);
+        estado.cansancio = Math.max(0, Math.min(100, estado.cansancio + x.cansancio.suma));
+      } else if ('informa' in x) informar(p, x.informa, porque);
+      else if ('marca' in x) {
+        if (!p.marcas.includes(x.marca)) p.marcas.push(x.marca);
+      } else if ('borra_pruebas' in x) borrarPruebas(p, porque, conv.con);
+      else if ('copia_pruebas' in x) copiarPruebas(p, porque, conv.con);
+      else if ('en_papel' in x) pasarAPapel(p, porque, conv.con);
+      else if ('promesa' in x) {
+        const { a, que, hora, en } = x.promesa;
+        const suceso = anotar(p, 'promesa', [porque], { sobre: a, quien: conv.con });
+        const vence = Math.min(ajustes.fin, Math.max(p.minuto + 1, hora ?? p.minuto + (en ?? 0)));
+        p.promesas.push({ a, que, hecha: p.minuto, vence, suceso });
+        p.agenda.push({ minuto: vence, tipo: 'promesa', indice: p.promesas.length - 1 });
+      } else if ('programar' in x) {
+        const { conversacion: id, en } = x.programar;
+        p.agenda.push({ minuto: p.minuto + en, tipo: 'conversacion', id, porque });
+      } else if ('pista' in x) {
+        const { id, fuente } = x.pista;
+        if (fuente === 'vio') buscar(p, [id], conv.con, porque);
+        else if (!p.pizarra.some((e) => e.pista === id)) {
+          const suceso = anotar(p, 'rumor', [porque], { sobre: id, quien: conv.con });
+          p.pizarra.push({ pista: id, estado: 'rumor', suceso });
+        }
+      } else aplicarEfectos(p, cumple(p, x.si) ? x.entonces : (x.si_no ?? []), conv, porque);
     }
   }
 
@@ -233,30 +419,53 @@ export function crearMotor(contenido: Contenido): Motor {
     const toca = p.agenda.filter((a) => a.minuto <= p.minuto);
     if (!toca.length) return false;
     p.agenda = p.agenda.filter((a) => a.minuto > p.minuto);
-    for (const _ of toca) {
-      const bastante = servicio(p) >= ajustes.camion.servicioMinimo;
-      const porque = bastante
-        ? [ultimo(p, 'recuperado', 'en_papel')]
-        : [ultimo(p, 'aviso_inicial', 'red_aislada', 'recaida')];
-      anotar(p, bastante ? 'camion_cargado' : 'camion_vacio', porque);
+    let algo = false;
+    for (const cita of toca) {
+      if (cita.tipo === 'camion') {
+        const bastante = servicio(p) >= ajustes.camion.servicioMinimo;
+        const porque = bastante
+          ? [ultimo(p, 'recuperado', 'en_papel')]
+          : [ultimo(p, 'aviso_inicial', 'red_aislada', 'recaida')];
+        anotar(p, bastante ? 'camion_cargado' : 'camion_vacio', porque);
+        algo = true;
+      } else if (cita.tipo === 'conversacion') {
+        const conv = obtener(conversaciones, cita.id);
+        // Puede que ya no tenga sentido: por ejemplo, reclamar algo que se ha resuelto.
+        if (!enPlazo(p, conv) || p.pendientes.some((x) => x.conversacion === conv.id)) continue;
+        abrir(p, conv, cita.porque);
+        algo = true;
+      } else {
+        const promesa = p.promesas[cita.indice];
+        if (!promesa || promesa.cumplida !== undefined) continue;
+        cumplir(p, promesa, promesa.que === 'recuperado' && p.recuperado, promesa.suceso);
+        algo = true;
+      }
     }
-    return true;
+    return algo;
+  }
+
+  /** Pasa un minuto con todo lo que ocurra en él. Devuelve si el jugador debe saber algo. */
+  function vivirMinuto(p: Partida): boolean {
+    pasaUnMinuto(p);
+    let algo = false;
+    for (const [quien, estado] of Object.entries(p.equipo)) {
+      if (estado.tarea && estado.tarea.hasta <= p.minuto) {
+        terminarTarea(p, quien, estado.tarea);
+        algo = true;
+      }
+    }
+    algo = cumplirAgenda(p) || algo;
+    pesarSilencio(p);
+    algo = atender(p) || algo;
+    if (p.confianza.direccion <= 0)
+      terminar(p, 'relevo', [ultimo(p, 'silencio', 'promesa_rota', 'conversacion')]);
+    else if (p.minuto >= ajustes.fin) terminar(p, 'fin_jornada', [ultimoVisible(p)]);
+    return algo || p.fin !== undefined;
   }
 
   /** Avanza hasta lo primero que ocurra y que el jugador deba saber. */
   function avanzar(p: Partida): void {
-    while (p.minuto < ajustes.fin) {
-      pasaUnMinuto(p);
-      let algo = cumplirAgenda(p);
-      for (const [quien, estado] of Object.entries(p.equipo)) {
-        if (estado.tarea && estado.tarea.hasta <= p.minuto) {
-          terminarTarea(p, quien, estado.tarea);
-          algo = true;
-        }
-      }
-      if (algo) return;
-    }
-    terminar(p, 'fin_jornada', [ultimoVisible(p)]);
+    while (!vivirMinuto(p));
   }
 
   function terminar(p: Partida, motivo: Final['motivo'], porque: number[]): void {
@@ -273,6 +482,11 @@ export function crearMotor(contenido: Contenido): Motor {
         servicio: Math.round(porServicio),
         alcance: Math.round(alcance),
         total: Math.round(porServicio + alcance),
+      },
+      confianza: { ...p.confianza },
+      promesas: {
+        cumplidas: p.promesas.filter((x) => x.cumplida).length,
+        rotas: p.promesas.filter((x) => x.cumplida === false).length,
       },
     };
   }
@@ -297,6 +511,7 @@ export function crearMotor(contenido: Contenido): Motor {
     if (accion.efecto.tipo === 'medida' && accion.efecto.aisla) {
       return p.aislada ? 'ya_hecho' : undefined;
     }
+    if (accion.efecto.tipo === 'papel' && p.enPapel) return 'ya_hecho';
     // Buscar dos veces en el mismo sitio no aporta nada; reparar otra vez, sí puede.
     const repetible = accion.efecto.tipo === 'reparar' || accion.efecto.tipo === 'reiniciar';
     return !repetible && p.hechas.includes(accion.id) ? 'ya_hecho' : undefined;
@@ -308,7 +523,7 @@ export function crearMotor(contenido: Contenido): Motor {
     const poner = (decision: Decision, minutos: number, motivo?: Motivo) =>
       lista.push({ decision, minutos, disponible: !motivo, ...(motivo && { motivo }) });
 
-    for (const { id } of contenido.personas) {
+    for (const { id } of equipo) {
       for (const accion of contenido.acciones) {
         if (!accion.puede.includes(id)) continue;
         poner(
@@ -328,6 +543,22 @@ export function crearMotor(contenido: Contenido): Motor {
     }
     for (const causa of CAUSAS) {
       poner({ tipo: 'fijar_causa', causa }, 0, p.causaFijada === causa ? 'ya_hecho' : undefined);
+    }
+    const hablables = [
+      ...p.pendientes.map((x) => obtener(conversaciones, x.conversacion)),
+      ...contenido.conversaciones.filter(
+        (c) =>
+          c.inicia === 'jugador' && (c.repetible || !p.abiertas.includes(c.id)) && enPlazo(p, c),
+      ),
+    ];
+    for (const conv of hablables) {
+      conv.respuestas.forEach(({ minutos }, respuesta) => {
+        poner(
+          { tipo: 'hablar', conversacion: conv.id, respuesta },
+          minutos,
+          p.ayudando === undefined ? undefined : 'ayudando',
+        );
+      });
     }
     poner({ tipo: 'adelante' }, 0);
     poner({ tipo: 'cerrar' }, 0);
@@ -367,14 +598,22 @@ export function crearMotor(contenido: Contenido): Motor {
       copia: 'sin_probar',
       hechas: [],
       equipo: Object.fromEntries(
-        contenido.personas.map(({ id }) => [id, { cansancio: ajustes.cansancio.inicial }]),
+        equipo.map(({ id }) => [id, { cansancio: ajustes.cansancio.inicial }]),
       ),
       pizarra: [],
-      agenda: [{ minuto: ajustes.camion.minuto, suceso: 'camion' }],
+      confianza: { direccion: 0, plantilla: 0, clientes: 0 },
+      informado: {},
+      promesas: [],
+      pendientes: [],
+      abiertas: [],
+      marcas: [],
+      agenda: [{ minuto: ajustes.camion.minuto, tipo: 'camion' }],
       decisiones: [],
       registro: [],
     };
+    for (const quien of PUBLICOS) p.confianza[quien] = ajustes.confianza.inicial;
     anotar(p, 'aviso_inicial', []);
+    atender(p);
     return p;
   }
 
@@ -429,6 +668,25 @@ export function crearMotor(contenido: Contenido): Motor {
         anotar(p, 'causa_fijada', pruebas.length ? pruebas : porque, { sobre: d.causa });
         break;
       }
+      case 'hablar': {
+        const conv = obtener(conversaciones, d.conversacion);
+        const respuesta = conv.respuestas[d.respuesta];
+        if (!respuesta) break;
+        const pendiente = p.pendientes.find((x) => x.conversacion === conv.id);
+        p.pendientes = p.pendientes.filter((x) => x !== pendiente);
+        if (!p.abiertas.includes(conv.id)) p.abiertas.push(conv.id);
+        const suceso = anotar(p, 'conversacion', pendiente ? [pendiente.suceso] : porque, {
+          sobre: conv.id,
+          quien: conv.con,
+          respuesta: d.respuesta,
+        });
+        // Mientras hablas, el resto del mundo sigue.
+        for (let i = 0; i < respuesta.minutos && !p.fin; i++) vivirMinuto(p);
+        if (p.fin) break;
+        aplicarEfectos(p, respuesta.efectos, conv, suceso);
+        if (respuesta.sigue) abrir(p, obtener(conversaciones, respuesta.sigue), suceso);
+        break;
+      }
       case 'adelante':
         avanzar(p);
         break;
@@ -439,20 +697,37 @@ export function crearMotor(contenido: Contenido): Motor {
     return p;
   }
 
+  const animoDe = (confianza: number): Animo =>
+    confianza < 34 ? 'mal' : confianza < 67 ? 'regular' : 'bien';
+
   function ver(p: Partida): Vista {
-    const { oculto: _oculto, agenda: _agenda, decisiones: _decisiones, registro, ...resto } = p;
+    const {
+      oculto: _o,
+      agenda: _a,
+      decisiones: _d,
+      confianza,
+      marcas: _m,
+      abiertas: _ab,
+      ...resto
+    } = p;
+    const { registro } = p;
+    // Los sucesos ocultos dejarían saltos en la numeración, y un salto ya es una pista.
+    const visible = (id: number) => indiceVisible(registro, id);
     return structuredClone({
       ...resto,
       servicio: servicio(p),
-      // Los identificadores saltan cuando hay un suceso oculto: eso lo delataría, así que se renumeran.
+      animo: Object.fromEntries(PUBLICOS.map((x) => [x, animoDe(confianza[x])])) as Record<
+        Publico,
+        Animo
+      >,
       registro: renumerar(registro),
-      pizarra: p.pizarra.map((e) => ({ ...e, suceso: indiceVisible(registro, e.suceso) })),
+      pizarra: p.pizarra.map((e) => ({ ...e, suceso: visible(e.suceso) })),
+      promesas: p.promesas.map((e) => ({ ...e, suceso: visible(e.suceso) })),
+      pendientes: p.pendientes.map((e) => ({ ...e, suceso: visible(e.suceso) })),
       equipo: Object.fromEntries(
         Object.entries(p.equipo).map(([id, e]) => [
           id,
-          e.tarea
-            ? { ...e, tarea: { ...e.tarea, suceso: indiceVisible(registro, e.tarea.suceso) } }
-            : e,
+          e.tarea ? { ...e, tarea: { ...e.tarea, suceso: visible(e.tarea.suceso) } } : e,
         ]),
       ),
       certeza: certeza(p.pizarra),
@@ -463,7 +738,7 @@ export function crearMotor(contenido: Contenido): Motor {
   function certeza(pizarra: readonly EntradaPizarra[]): Record<CausaId, number> {
     const peso = CAUSAS.map((causa) =>
       pizarra.reduce((total, { pista, estado }) => {
-        if (estado === 'perdida') return total;
+        if (estado === 'perdida' || estado === 'rumor') return total;
         const p = obtener(pistas, pista).segun[causa];
         return total * (estado === 'hallada' ? p : 1 - p);
       }, 1),

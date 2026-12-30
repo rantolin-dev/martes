@@ -1,0 +1,177 @@
+# Nuria, dirección. Autoriza y responde ante los clientes. Pregunta cuánto falta.
+- id: nuria.cuanto_falta
+  con: nuria
+  cuando: { desde: '9:50', si: [{ no: { estado: recuperado } }] }
+  texto: Me ha llegado por tres sitios distintos. ¿Es grave? ¿Cuánto falta?
+  respuestas:
+    - texto: Aún no sé qué es. Te digo qué sabemos, qué no y cuándo vuelvo a contarte.
+      postura: claro
+      minutos: 10
+      efectos:
+        - informa: direccion
+        - confianza: { quien: direccion, suma: 10 }
+        - promesa: { a: direccion, que: noticias, en: 90 }
+    - texto: Una hora.
+      postura: prometer
+      minutos: 1
+      efectos:
+        - informa: direccion
+        - confianza: { quien: direccion, suma: 6 }
+        - promesa: { a: direccion, que: recuperado, en: 60 }
+    - texto: Está controlado.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - informa: direccion
+        - confianza: { quien: direccion, suma: 8 }
+        - si: { no: { oculto: contenido } }
+          entonces:
+            - programar: { conversacion: nuria.no_estaba_controlado, en: 100 }
+    - texto: Ahora no puedo hablar.
+      postura: cortar
+      minutos: 1
+      efectos:
+        - confianza: { quien: direccion, suma: -12 }
+  espera:
+    minutos: 25
+    efectos:
+      - confianza: { quien: direccion, suma: -8 }
+
+- id: nuria.no_estaba_controlado
+  con: nuria
+  solo_enlazada: true
+  cuando: { si: [{ no: { estado: recuperado } }] }
+  texto: Me dijiste que estaba controlado y tengo a media oficina mirando la pared.
+  respuestas:
+    - texto: Me precipité. Esto es lo que sabemos de verdad.
+      postura: claro
+      minutos: 8
+      efectos:
+        - informa: direccion
+        - confianza: { quien: direccion, suma: -6 }
+    - texto: Y lo está. Son flecos.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - confianza: { quien: direccion, suma: -24 }
+
+- id: nuria.comunicado
+  con: nuria
+  cuando: { desde: '10:40', si: [{ no: { estado: recuperado } }] }
+  texto: Necesito una frase para los clientes. Una. Que sea verdad y que no asuste.
+  respuestas:
+    - texto: «Hay una incidencia, servimos a mano y daremos noticias a las 13:00».
+      postura: claro
+      minutos: 8
+      efectos:
+        - informa: clientes
+        - confianza: { quien: clientes, suma: 8 }
+        - promesa: { a: clientes, que: noticias, hora: '13:00' }
+    - texto: «Mantenimiento programado».
+      postura: tranquilizar
+      minutos: 3
+      efectos:
+        - informa: clientes
+        - programar: { conversacion: nuria.mentira, en: 150 }
+    - texto: Mejor no digamos nada todavía.
+      postura: cortar
+      minutos: 1
+      efectos:
+        - confianza: { quien: direccion, suma: -3 }
+        - programar: { conversacion: nuria.lo_cuenta_otro, en: 120 }
+  espera:
+    minutos: 40
+    efectos:
+      - confianza: { quien: direccion, suma: -5 }
+      - programar: { conversacion: nuria.lo_cuenta_otro, en: 90 }
+
+- id: nuria.mentira
+  con: nuria
+  solo_enlazada: true
+  texto: Un cliente pregunta por qué el mantenimiento programado no estaba programado.
+  respuestas:
+    - texto: Llamémosle y contémosle la verdad.
+      postura: claro
+      minutos: 15
+      efectos:
+        - informa: clientes
+        - confianza: { quien: clientes, suma: -6 }
+        - confianza: { quien: direccion, suma: 4 }
+    - texto: Dile que fue un despiste del calendario.
+      postura: tranquilizar
+      minutos: 2
+      efectos:
+        - confianza: { quien: clientes, suma: -20 }
+
+- id: nuria.lo_cuenta_otro
+  con: nuria
+  solo_enlazada: true
+  texto: Lo están comentando en redes. Según ellos, hemos cerrado.
+  respuestas:
+    - texto: Publicamos ya qué pasa y cómo hacer pedidos por teléfono.
+      postura: claro
+      minutos: 10
+      efectos:
+        - informa: clientes
+        - confianza: { quien: clientes, suma: -4 }
+    - texto: No entremos. Mañana no se acuerda nadie.
+      postura: cortar
+      minutos: 1
+      efectos:
+        - confianza: { quien: clientes, suma: -16 }
+
+- id: nuria.promesa_rota
+  con: nuria
+  cuando: { si: [{ rota: direccion }] }
+  texto: Me dijiste una hora y ha pasado. No me importa que tarde, me importa enterarme.
+  respuestas:
+    - texto: Tienes razón. Desde ahora, noticias cada hora y media, haya o no haya.
+      postura: claro
+      minutos: 5
+      efectos:
+        - informa: direccion
+        - confianza: { quien: direccion, suma: 6 }
+        - promesa: { a: direccion, que: noticias, en: 90 }
+    - texto: Estas cosas no se pueden calcular.
+      postura: cortar
+      minutos: 2
+      efectos:
+        - confianza: { quien: direccion, suma: -8 }
+
+- id: direccion.noticias
+  con: nuria
+  inicia: jugador
+  repetible: true
+  cuando: { desde: '9:50', si: [{ hablado: nuria.cuanto_falta }] }
+  texto: Dime. Y dímelo como se lo dirías a alguien que no sabe qué es un servidor.
+  respuestas:
+    - texto: Qué sabemos, qué hemos hecho y qué necesito de ti.
+      postura: claro
+      minutos: 10
+      efectos:
+        - informa: direccion
+        - confianza: { quien: direccion, suma: 3 }
+    - texto: Seguimos igual, pero quería que lo supieras.
+      postura: claro
+      minutos: 4
+      efectos:
+        - informa: direccion
+
+- id: clientes.noticias
+  con: nuria
+  inicia: jugador
+  repetible: true
+  cuando: { si: [{ hablado: nuria.comunicado }] }
+  texto: ¿Qué les contamos ahora a los clientes?
+  respuestas:
+    - texto: Lo que ya funciona, lo que no y cuándo volvemos a escribir.
+      postura: claro
+      minutos: 8
+      efectos:
+        - informa: clientes
+        - confianza: { quien: clientes, suma: 3 }
+    - texto: Que seguimos en ello.
+      postura: tranquilizar
+      minutos: 3
+      efectos:
+        - informa: clientes

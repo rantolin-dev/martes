@@ -1,9 +1,11 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { contenido } from '../src/contenido/incidente.ts';
+import { contenido } from '../src/contenido/index.ts';
 import { codigoDe, crearMotor, type CausaId, type Partida } from '../src/motor/index.ts';
 
-const motor = crearMotor(contenido);
+const completo = crearMotor(contenido);
+/** Sin conversaciones, para probar el reloj y el incidente por separado. */
+const motor = crearMotor({ ...contenido, conversaciones: [] });
 const { ajustes } = contenido;
 
 /** Primer martes que cumple una condición. */
@@ -29,11 +31,11 @@ const tipos = (p: Partida) => p.registro.map((s) => s.tipo);
 
 /** Partida jugada al azar hasta el final, guiada por fast-check. */
 function partidaCualquiera(numero: number, elecciones: number[]): Partida {
-  let p = motor.crearPartida(codigoDe(numero, contenido.version), 'con_cafe');
+  let p = completo.crearPartida(codigoDe(numero, contenido.version), 'con_cafe');
   for (const n of elecciones) {
-    const disponibles = motor.opciones(p).filter((o) => o.disponible);
+    const disponibles = completo.opciones(p).filter((o) => o.disponible);
     if (!disponibles.length) break;
-    p = motor.aplicar(p, disponibles[n % disponibles.length]!.decision);
+    p = completo.aplicar(p, disponibles[n % disponibles.length]!.decision);
   }
   return p;
 }
@@ -165,7 +167,7 @@ describe('propiedades de cualquier partida', () => {
     fc.assert(
       fc.property(...cualquiera, (numero, elecciones) => {
         const p = partidaCualquiera(numero, elecciones);
-        expect(motor.repetir(p.codigo, p.modo, p.decisiones)).toEqual(p);
+        expect(completo.repetir(p.codigo, p.modo, p.decisiones)).toEqual(p);
       }),
       { numRuns: 150 },
     );
@@ -189,11 +191,11 @@ describe('propiedades de cualquier partida', () => {
       fc.property(...cualquiera, (numero, elecciones) => {
         let p = partidaCualquiera(numero, elecciones);
         for (let i = 0; i < 100 && !p.fin; i++) {
-          expect(motor.opciones(p).some((o) => o.disponible)).toBe(true);
-          p = adelante(p);
+          expect(completo.opciones(p).some((o) => o.disponible)).toBe(true);
+          p = completo.aplicar(p, { tipo: 'adelante' });
         }
         expect(p.fin).toBeDefined();
-        expect(motor.opciones(p)).toEqual([]);
+        expect(completo.opciones(p)).toEqual([]);
         expect(p.minuto).toBe(ajustes.fin);
       }),
       { numRuns: 100 },

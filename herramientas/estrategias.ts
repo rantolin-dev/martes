@@ -9,9 +9,20 @@ import {
   type CausaId,
   type Partida,
 } from '../src/motor/index.ts';
-import { contenido } from '../src/contenido/incidente.ts';
+import { contenido } from '../src/contenido/index.ts';
 
-export const motor = crearMotor(contenido);
+/**
+ * El prototipo no tenía conversaciones ni confianza, así que se comparan sin ellas. Medir el
+ * equilibrio con todo dentro es la tarea 9.
+ */
+export const motor = crearMotor({
+  ...contenido,
+  conversaciones: [],
+  ajustes: {
+    ...contenido.ajustes,
+    confianza: { ...contenido.ajustes.confianza, silencio: { tras: 90, cada: 30, resta: 0 } },
+  },
+});
 export const ESTRATEGIAS = [
   'aislar_primero',
   'investigar_primero',

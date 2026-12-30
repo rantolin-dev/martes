@@ -1,0 +1,13 @@
+# Con quién se habla. Solo quienes tienen `tareas` aceptan trabajo técnico.
+- id: lola
+  nombre: Lola
+  puesto: Soporte
+  tareas: true
+- id: iker
+  nombre: Iker
+  puesto: Sistemas
+  tareas: true
+- id: nuria
+  nombre: Nuria
+  puesto: Dirección
+  tareas: false

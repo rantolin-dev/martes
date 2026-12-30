@@ -1,0 +1,178 @@
+# Lola, soporte. Sabe quién hizo qué, pero quita importancia a todo.
+- id: lola.aviso
+  con: lola
+  texto: En almacén no se abren los pedidos. Seguro que no es nada.
+  respuestas:
+    - texto: ¿Desde cuándo? ¿Y les pasa a todos?
+      postura: preguntar
+      minutos: 5
+      efectos:
+        - confianza: { quien: plantilla, suma: 4 }
+        - pista: { id: version_nueva, fuente: supone }
+      sigue: lola.desde_cuando
+    - texto: Vamos a tratarlo como un incidente. Avisa a Iker.
+      postura: claro
+      minutos: 2
+      efectos:
+        - confianza: { quien: plantilla, suma: 6 }
+        - cansancio: { quien: iker, suma: 5 }
+    - texto: Diles que en media hora está.
+      postura: prometer
+      minutos: 1
+      efectos:
+        - promesa: { a: plantilla, que: recuperado, en: 30 }
+
+- id: lola.desde_cuando
+  con: lola
+  solo_enlazada: true
+  texto: Desde que abrieron. Y ayer iba lento, pero ayer iba lento todo, hasta la cafetera.
+  respuestas:
+    - texto: Apúntalo todo con la hora, aunque parezca una tontería.
+      postura: claro
+      minutos: 3
+      efectos:
+        - marca: apunta_todo
+        - confianza: { quien: plantilla, suma: 3 }
+    - texto: ¿Y por qué no se avisó ayer?
+      postura: cortar
+      minutos: 3
+      efectos:
+        - confianza: { quien: plantilla, suma: -8 }
+        - marca: lola_molesta
+
+- id: lola.paco
+  con: lola
+  cuando: { desde: '9:20' }
+  texto: Paco, el de almacén, dice que va a reiniciar los equipos del muelle. Por si acaso.
+  respuestas:
+    - texto: Que no toque nada. ¿Qué sale en la pantalla?
+      postura: preguntar
+      minutos: 6
+      efectos:
+        - pista: { id: archivos_raros, fuente: vio }
+        - confianza: { quien: plantilla, suma: 3 }
+    - texto: Que no toque nada. Luego voy a verlo.
+      postura: claro
+      minutos: 2
+      efectos:
+        - promesa: { a: plantilla, que: noticias, en: 90 }
+    - texto: Vale, que reinicie.
+      postura: tranquilizar
+      minutos: 1
+      efectos:
+        - borra_pruebas: true
+        - confianza: { quien: plantilla, suma: 2 }
+  espera:
+    minutos: 15
+    efectos:
+      - borra_pruebas: true
+
+- id: lola.albaranes
+  con: lola
+  cuando:
+    {
+      desde: '12:15',
+      hasta: '13:45',
+      si: [{ no: { estado: recuperado } }, { no: { estado: en_papel } }],
+    }
+  texto: El camión sale a las dos y no hay albaranes. Tengo bolígrafos, eso sí.
+  respuestas:
+    - texto: Pues a mano. Pide ayuda a quien esté libre.
+      postura: claro
+      minutos: 5
+      efectos:
+        - en_papel: true
+        - confianza: { quien: plantilla, suma: 5 }
+        - cansancio: { quien: lola, suma: 10 }
+    - texto: Llama al transportista y pide que espere.
+      postura: preguntar
+      minutos: 10
+      efectos:
+        - confianza: { quien: clientes, suma: -4 }
+        - confianza: { quien: plantilla, suma: 3 }
+    - texto: Estará arreglado antes de las dos.
+      postura: prometer
+      minutos: 1
+      efectos:
+        - promesa: { a: clientes, que: recuperado, hora: '14:00' }
+
+- id: lola.cansancio
+  con: lola
+  cuando: { desde: '15:30', si: [{ no: { estado: recuperado } }] }
+  texto: Iker lleva desde las nueve sin levantarse. He contado cuatro cafés y ningún bocadillo.
+  respuestas:
+    - texto: Que pare media hora. Yo me quedo con lo suyo.
+      postura: claro
+      minutos: 15
+      efectos:
+        - cansancio: { quien: iker, suma: -30 }
+        - confianza: { quien: plantilla, suma: 8 }
+    - texto: Pide comida para todos. Pago yo.
+      postura: tranquilizar
+      minutos: 5
+      efectos:
+        - cansancio: { quien: iker, suma: -12 }
+        - cansancio: { quien: lola, suma: -12 }
+        - confianza: { quien: plantilla, suma: 5 }
+    - texto: Ahora no podemos parar.
+      postura: cortar
+      minutos: 1
+      efectos:
+        - cansancio: { quien: iker, suma: 15 }
+        - confianza: { quien: plantilla, suma: -10 }
+
+- id: plantilla.noticias
+  con: lola
+  inicia: jugador
+  repetible: true
+  cuando: { desde: '9:30' }
+  texto: ¿Qué le digo a la gente? Me preguntan cada vez que voy a por agua.
+  respuestas:
+    - texto: Qué sabemos, qué no y qué pueden seguir haciendo.
+      postura: claro
+      minutos: 8
+      efectos:
+        - informa: plantilla
+        - confianza: { quien: plantilla, suma: 4 }
+    - texto: Que estamos en ello.
+      postura: tranquilizar
+      minutos: 2
+      efectos:
+        - informa: plantilla
+        - confianza: { quien: plantilla, suma: -2 }
+
+- id: lola.lista
+  con: lola
+  cuando: { desde: '11:10', si: [{ marca: apunta_todo }, { no: { estado: recuperado } }] }
+  texto: He hecho la lista que pediste. Hay una cosa de anoche que igual te interesa.
+  respuestas:
+    - texto: Enséñamela.
+      postura: preguntar
+      minutos: 5
+      efectos:
+        - pista: { id: version_nueva, fuente: vio }
+        - confianza: { quien: plantilla, suma: 5 }
+    - texto: Déjala en mi mesa.
+      postura: cortar
+      minutos: 1
+      efectos:
+        - confianza: { quien: plantilla, suma: -5 }
+
+- id: lola.se_calla
+  con: lola
+  cuando: { desde: '11:10', si: [{ marca: lola_molesta }, { no: { estado: recuperado } }] }
+  texto: Hay un cliente quejándose desde las nueve. No sabía si querías saberlo.
+  respuestas:
+    - texto: Siempre quiero saberlo. Y antes he sido injusto contigo.
+      postura: claro
+      minutos: 5
+      efectos:
+        - pista: { id: datos_ajenos, fuente: vio }
+        - confianza: { quien: plantilla, suma: 10 }
+    - texto: ¿Y me lo dices ahora?
+      postura: cortar
+      minutos: 3
+      efectos:
+        - pista: { id: datos_ajenos, fuente: vio }
+        - confianza: { quien: plantilla, suma: -8 }
+        - confianza: { quien: clientes, suma: -4 }

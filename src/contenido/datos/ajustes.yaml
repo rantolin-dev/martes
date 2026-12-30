@@ -1,0 +1,30 @@
+# Números del juego. Cambiar uno altera los martes: hay que subir la versión.
+version: 1
+inicio: 9:07
+fin: 19:30
+servicioConFallo: 60
+servicioAislado: 25
+servicioEnPapel: 15
+eurosHora: 3500
+eurosPunto: 700
+probCopiaMala: 0.35
+minutosCopiaMala: 90
+alcancePorRecaida: 5
+ayuda: 0.25
+cansancio:
+  inicial: 10
+  porHora: 10
+  descansoPorHora: 5
+  limite: 80
+  penaliza: 0.25
+camion:
+  minuto: 14:00
+  servicioMinimo: 70
+confianza:
+  inicial: 50
+  promesaCumplida: 8
+  promesaRota: -15
+  silencio:
+    tras: 90
+    cada: 30
+    resta: 4

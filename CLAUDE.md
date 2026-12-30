@@ -21,10 +21,13 @@ Simulacro de incidente para el navegador. Todo en español: código de dominio, 
 - La interfaz no calcula reglas. Pregunta con `opciones` y enseña lo que devuelve `ver`.
 - Nada de `oculto` sale por `ver` ni por `opciones` mientras se juega.
 - Todo suceso, salvo el primero, indica en `porque` qué lo provocó.
-- El contenido no va en el motor.
+- El contenido no va en el motor: está en `src/contenido/datos/*.yaml`.
+- Toda respuesta de una conversación cambia algo. Si no, se borra.
+- `docs/guion.md` se genera; no se edita a mano.
 - Un cambio que altere un martes existente sube la versión del contenido.
 
 ## Comandos
 
 - `pnpm comprobar`: secretos, tipos, estilo y pruebas. Obligatorio antes de cada commit.
+- `pnpm guion`: actualiza `docs/guion.md` después de tocar una conversación.
 - `pnpm sim 4000`: coste medio de cada forma de jugar.

@@ -10,11 +10,13 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
-    "tipos": "tsc -p tsconfig.json",
+    "contenido": "tsx herramientas/compilar-contenido.ts",
+    "guion": "tsx herramientas/guion.ts && prettier --write docs/guion.md",
+    "tipos": "pnpm contenido && tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",
     "formato": "prettier --write .",
-    "test": "vitest run",
-    "sim": "tsx herramientas/simulador.ts",
+    "test": "pnpm contenido && vitest run",
+    "sim": "pnpm contenido && tsx herramientas/simulador.ts",
     "secretos": "node herramientas/buscar-secretos.mjs",
     "comprobar": "pnpm secretos && pnpm tipos && pnpm lint && pnpm test"
   },
@@ -29,6 +31,8 @@
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }

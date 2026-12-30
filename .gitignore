@@ -1,11 +1,11 @@
 node_modules/
 dist/
 coverage/
+src/contenido/generado.json
 *.log
 .DS_Store
 
 # Nada local ni privado llega al repositorio.
 .env*
 .dev.vars
-.privado/
 .claude/settings.local.json

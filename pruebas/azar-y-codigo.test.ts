@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contenido } from '../src/contenido/incidente.ts';
+import { contenido } from '../src/contenido/index.ts';
 import { crearAzar } from '../src/motor/azar.ts';
 import { codigoDe, crearMotor, leerCodigo, TOTAL_CODIGOS } from '../src/motor/index.ts';
 

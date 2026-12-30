@@ -41,3 +41,17 @@ La pizarra calcula qué causa encaja mejor solo con lo que el jugador ya ha enco
 3.500 € por hora de servicio completo perdido y 700 € por punto de alcance. El daño anterior a las 9:07 no cuenta. Cerrar el incidente sin resolverlo cobra también el resto del día.
 
 Servicio disponible: 60 % con el fallo, 25 % con la red aislada, 15 puntos más si se trabaja en papel y 100 % al recuperarlo.
+
+## Conversaciones
+
+Hay gente que viene a hablar contigo y conversaciones que empiezas tú. Hablar cuesta minutos y, mientras tanto, el resto sigue trabajando. No puedes hablar mientras ayudas a alguien.
+
+- **Quien espera demasiado actúa por su cuenta.** Si nadie contesta a Paco, reinicia.
+- **Lo que alguien vio es verdad; lo que supone es un rumor.** Un rumor aparece en la pizarra, pero no cuenta hasta comprobarlo.
+- **Una promesa tiene hora.** Dar noticias a tiempo la cumple. Prometer que estará arreglado obliga a arreglarlo.
+
+## Confianza
+
+Dirección, plantilla y clientes empiezan en 50 sobre 100. El jugador no ve el número, solo si están mal, regular o bien.
+
+Una promesa cumplida suma 8 y una rota resta 15. A partir de 90 minutos sin noticias, dirección pierde 4 puntos cada media hora. Si llega a cero, otra persona toma el mando y la partida termina.

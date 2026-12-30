@@ -1,0 +1,194 @@
+# Qué puede hacer el equipo, cuánto tarda y quién sabe hacerlo.
+- id: mirar_equipo
+  tipo: investigar
+  nombre: Mirar un equipo afectado
+  minutos: 25
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: buscar
+    pistas:
+      - archivos_raros
+      - nota_rescate
+- id: mirar_accesos
+  tipo: investigar
+  nombre: Revisar los registros de acceso
+  minutos: 40
+  puede:
+    - iker
+  efecto:
+    tipo: buscar
+    pistas:
+      - entradas_madrugada
+      - entradas_otro_pais
+      - cuenta_antigua
+- id: mirar_correo
+  tipo: investigar
+  nombre: Revisar el buzón de Finanzas
+  minutos: 30
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: buscar
+    pistas:
+      - reenvio_correo
+      - factura_cambiada
+- id: llamar_proveedor
+  tipo: investigar
+  nombre: Llamar al proveedor
+  minutos: 20
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: buscar
+    pistas:
+      - averia_publicada
+- id: mirar_cambios
+  tipo: investigar
+  nombre: Repasar los cambios recientes
+  minutos: 25
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: buscar
+    pistas:
+      - version_nueva
+      - permisos_cambiados
+- id: preguntar_clientes
+  tipo: investigar
+  nombre: Preguntar a los clientes
+  minutos: 20
+  puede:
+    - lola
+  efecto:
+    tipo: buscar
+    pistas:
+      - datos_ajenos
+- id: mirar_carpetas
+  tipo: investigar
+  nombre: Mirar las carpetas compartidas
+  minutos: 25
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: buscar
+    pistas:
+      - borrado_masivo
+- id: copiar_pruebas
+  tipo: investigar
+  nombre: Copiar las pruebas
+  minutos: 20
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: copiar_pruebas
+- id: aislar_red
+  tipo: contener
+  nombre: Aislar toda la red
+  minutos: 15
+  puede:
+    - iker
+  efecto:
+    tipo: medida
+    aisla: true
+- id: cerrar_sesiones
+  tipo: contener
+  nombre: Cerrar sesiones y cambiar claves
+  minutos: 25
+  puede:
+    - iker
+  efecto:
+    tipo: medida
+- id: cerrar_enlace
+  tipo: contener
+  nombre: Cerrar los enlaces públicos
+  minutos: 10
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: medida
+- id: bloquear_cuentas
+  tipo: contener
+  nombre: Bloquear las cuentas antiguas
+  minutos: 15
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: medida
+- id: reconectar_red
+  tipo: contener
+  nombre: Volver a conectar la red
+  minutos: 5
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: reconectar
+- id: reiniciar
+  tipo: recuperar
+  nombre: Reiniciar todo
+  minutos: 20
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: reiniciar
+- id: trabajar_papel
+  tipo: recuperar
+  nombre: Trabajar en papel
+  minutos: 15
+  puede:
+    - lola
+  efecto:
+    tipo: papel
+- id: probar_copia
+  tipo: recuperar
+  nombre: Probar la copia de seguridad
+  minutos: 30
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: probar_copia
+- id: restaurar_copias
+  tipo: recuperar
+  nombre: Restaurar las copias
+  minutos: 150
+  puede:
+    - iker
+  efecto:
+    tipo: reparar
+    usaCopia: true
+- id: volver_version
+  tipo: recuperar
+  nombre: Volver a la versión anterior
+  minutos: 60
+  puede:
+    - iker
+  efecto:
+    tipo: reparar
+- id: corregir_permisos
+  tipo: recuperar
+  nombre: Corregir los permisos
+  minutos: 40
+  puede:
+    - lola
+    - iker
+  efecto:
+    tipo: reparar
+- id: reconectar_pedidos
+  tipo: recuperar
+  nombre: Reconectar los pedidos
+  minutos: 50
+  puede:
+    - iker
+  efecto:
+    tipo: reparar

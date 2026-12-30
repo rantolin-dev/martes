@@ -1,0 +1,14 @@
+# Qué ha pasado de verdad. Solo se sortean las que están aquí.
+- id: secuestro
+  nombre: Secuestro de archivos
+  alcanceInicial: 12
+  empeora: 14
+  detienen:
+    - aislar_red
+  repara: restaurar_copias
+- id: proveedor
+  nombre: Fallo del proveedor
+  alcanceInicial: 0
+  empeora: 0
+  detienen: []
+  repara: volver_version

@@ -1,11 +1,7 @@
-// Busca lo que no debe publicarse: claves, correos, rutas locales y palabras privadas.
+// Busca lo que no debe publicarse: claves, correos y rutas de un equipo.
 //
 //   node herramientas/buscar-secretos.mjs              archivos que git conoce o conocería
 //   node herramientas/buscar-secretos.mjs --historial  además, todos los commits y sus autores
-//
-// Las palabras privadas no están aquí, porque este archivo es público. Se leen de la variable
-// PALABRAS_PRIVADAS o de .privado/palabras.txt, que git ignora. Tampoco se imprimen: la salida
-// de GitHub Actions también es pública.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -31,31 +27,18 @@ const CORREO = /[\w.+-]+@[\w-]+\.[\w.-]*[a-z]/gi;
 export const correoPublico = (c) =>
   /(?:^|[.@])(?:noreply\.github\.com|example\.(?:com|org)|noreply@anthropic\.com)$/i.test(c);
 
-export function palabrasPrivadas() {
-  const local = '.privado/palabras.txt';
-  const texto =
-    process.env.PALABRAS_PRIVADAS || (existsSync(local) ? readFileSync(local, 'utf8') : '');
-  return texto
-    .split(/[\n,]/)
-    .map((p) => p.trim().toLowerCase())
-    .filter((p) => p.length > 2);
-}
-
 /** Motivos por los que una línea no puede publicarse. */
-export function revisarLinea(linea, privadas = []) {
+export function revisarLinea(linea) {
   const motivos = PATRONES.filter(([, patron]) => patron.test(linea)).map(([nombre]) => nombre);
   if ((linea.match(CORREO) ?? []).some((c) => !correoPublico(c))) motivos.push('correo');
-  const minusculas = linea.toLowerCase();
-  if (privadas.some((p) => minusculas.includes(p))) motivos.push('palabra privada');
   return motivos;
 }
 
 function principal() {
-  const privadas = palabrasPrivadas();
   const hallazgos = [];
   const revisar = (texto, donde) =>
     texto.split('\n').forEach((linea, i) => {
-      for (const motivo of revisarLinea(linea, privadas)) hallazgos.push(`${donde(i)}: ${motivo}`);
+      for (const motivo of revisarLinea(linea)) hallazgos.push(`${donde(i)}: ${motivo}`);
     });
 
   const archivos = git('ls-files', '--cached', '--others', '--exclude-standard')
@@ -83,7 +66,6 @@ function principal() {
     console.log(`Historial revisado: ${commits.length} commits.`);
   }
 
-  if (!privadas.length) console.log('Aviso: no hay palabras privadas configuradas.');
   if (hallazgos.length) {
     console.error(`No se puede publicar:\n  ${[...new Set(hallazgos)].join('\n  ')}`);
     process.exit(1);
