@@ -52,12 +52,37 @@ try {
     await page.getByText('Ese código no parece un martes').waitFor();
     await page.getByLabel('¿Te han pasado un código?').fill('martes-2-4f7k');
     await pulsar(page, 'Jugar ese martes');
+    await page.getByRole('heading', { name: 'Antes de entrar' }).waitFor();
+    await sinDesborde(page, `presentación a ${ancho}`);
+    await foto(page, `antes-${ancho}`);
+    await pulsar(page, 'Entrar con pistas');
+    await page.getByText('Contesta a Lola.').waitFor();
+    await foto(page, `inicio-${ancho}`);
+    await pulsar(page, 'Ayuda');
+    await page.getByRole('dialog').waitFor();
+    if (fotos) await page.screenshot({ path: `${fotos}/ayuda-${ancho}.png` });
+    await page.keyboard.press('Escape');
     const cargadas = peticiones.length;
 
     await pulsar(page, 'Lola quiere hablar contigo');
     await pulsar(page, /Vamos a tratarlo como un incidente/);
     await pulsar(page, 'Encargar algo a Iker');
+    // Ningún texto se sale de su botón.
+    const salidos = await page
+      .locator('.encargos button')
+      .evaluateAll(
+        (bs) =>
+          bs.filter((b) =>
+            [...b.children].some(
+              (h) => h.getBoundingClientRect().right > b.getBoundingClientRect().right,
+            ),
+          ).length,
+      );
+    assert.equal(salidos, 0, `a ${ancho} hay encargos con texto fuera del botón`);
     await foto(page, `encargo-${ancho}`);
+    // Los encargos van en grupos: se abre el de contener.
+    await page.locator('summary', { hasText: 'Contener' }).focus();
+    await page.keyboard.press('Enter');
     await pulsar(page, /Aislar toda la red/);
     await pulsar(page, 'Encargar algo a Lola');
     await pulsar(page, /Mirar un equipo afectado/);

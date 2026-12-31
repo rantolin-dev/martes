@@ -2,24 +2,30 @@
 - id: lola
   nombre: Lola
   puesto: Soporte
+  rol: Sabe quién hizo qué. Puede investigar y hacer lo sencillo.
   tareas: true
 - id: iker
   nombre: Iker
   puesto: Sistemas
+  rol: El único que sabe hacer lo difícil. También se cansa.
   tareas: true
 - id: nuria
   nombre: Nuria
   puesto: Dirección
+  rol: Quiere saber qué pasa y cuándo acaba. Si no se lo cuentas, se impacienta.
   tareas: false
 - id: ramon
   nombre: Ramón
   puesto: Finanzas
+  rol: Lleva los pagos.
   tareas: false
 - id: inigo
   nombre: Íñigo
   puesto: Personas
+  rol: Sabe quién entra y quién se va.
   tareas: false
 - id: tomas
   nombre: Tomás
   puesto: Comercial
+  rol: Habla con los clientes. A veces, demasiado.
   tareas: false

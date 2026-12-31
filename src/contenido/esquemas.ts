@@ -133,6 +133,7 @@ const accion = z.strictObject({
   id,
   tipo: z.enum(['investigar', 'contener', 'recuperar']),
   nombre: texto,
+  para: texto,
   minutos,
   puede: z.array(id).min(1),
   efecto: z.discriminatedUnion('tipo', [
@@ -155,6 +156,7 @@ export const ESQUEMAS = {
       z.strictObject({
         id: z.enum(CAUSAS),
         nombre: texto,
+        que_es: texto,
         alcanceInicial: n.max(100),
         empeora: n,
         detienen: z.array(id),
@@ -169,7 +171,7 @@ export const ESQUEMAS = {
     .min(1),
   acciones: z.array(accion).min(1),
   personas: z
-    .array(z.strictObject({ id, nombre: texto, puesto: texto, tareas: z.boolean() }))
+    .array(z.strictObject({ id, nombre: texto, puesto: texto, rol: texto, tareas: z.boolean() }))
     .min(1),
   ajustes: z.strictObject({
     version: z.number().int().min(1),

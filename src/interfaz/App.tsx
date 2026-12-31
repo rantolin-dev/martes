@@ -9,7 +9,8 @@ import {
   type Partida,
 } from '../motor/index.ts';
 import { Final } from './Final.tsx';
-import { borrar, guardar, recuperar } from './guardado.ts';
+import { Presentacion } from './Guia.tsx';
+import { borrar, guardar, quierePistas, recordarPistas, recuperar } from './guardado.ts';
 import { Oficina } from './Oficina.tsx';
 import { OficinaDibujada } from './escena/Lienzo.tsx';
 import { hora } from './textos.ts';
@@ -25,7 +26,17 @@ export function App() {
   /** Cuántos sucesos visibles había antes de la última decisión: lo demás es novedad. */
   const [leidos, setLeidos] = useState(0);
 
+  /** El martes elegido, mientras se explica cómo se juega. */
+  const [porEmpezar, setPorEmpezar] = useState<string>();
+  const [pistas, setPistas] = useState(quierePistas);
+  const ponerPistas = (si: boolean) => {
+    recordarPistas(si);
+    setPistas(si);
+  };
+
   const empezar = (codigo: string) => {
+    setPorEmpezar(undefined);
+    scrollTo(0, 0);
     const p = motor.crearPartida(codigo, 'con_cafe');
     guardar(p);
     setLeidos(0);
@@ -72,6 +83,20 @@ export function App() {
         contenido={contenido}
         leidos={leidos}
         decidir={decidir}
+        pistas={pistas}
+        ponerPistas={ponerPistas}
+      />
+    );
+  }
+  if (porEmpezar) {
+    return (
+      <Presentacion
+        contenido={contenido}
+        entrar={(conPistas) => {
+          ponerPistas(conPistas);
+          empezar(porEmpezar);
+        }}
+        salir={() => setPorEmpezar(undefined)}
       />
     );
   }
@@ -83,7 +108,7 @@ export function App() {
         setLeidos(Math.max(0, motor.ver(guardada).registro.length - 3));
         setPartida(guardada);
       }}
-      empezar={empezar}
+      empezar={setPorEmpezar}
     />
   );
 }
@@ -129,8 +154,9 @@ function Portada({
       <p className="hora">9:07</p>
       <h1>Un martes cualquiera</h1>
       <p className="entrada">
-        En almacén no se abren los pedidos. Seguro que no es nada. Eres responsable de tecnología de
-        Cajas Valdehueso y tienes hasta las 19:30 para averiguar qué pasa, pararlo y contarlo bien.
+        En almacén no se abren los pedidos. Seguro que no es nada. Un simulacro de incidente en el
+        que diriges la tecnología de Cajas Valdehueso: averigua qué pasa, páralo y cuéntalo bien
+        antes de las 19:30.
       </p>
       <div className="fila">
         {guardada && !guardada.fin && (
@@ -145,6 +171,9 @@ function Portada({
           Empezar un martes
         </button>
       </div>
+      <p className="nota tras">
+        No hace falta saber de informática. Puedes dejarlo a medias y seguir otro día.
+      </p>
       <form
         onSubmit={(e) => {
           e.preventDefault();

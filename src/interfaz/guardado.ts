@@ -16,6 +16,23 @@ export function guardar({ codigo, modo, decisiones }: Partida): void {
   }
 }
 
+const CLAVE_PISTAS = 'martes:pistas';
+/** Se recuerda si quiere pistas. Sin nada guardado, sí: es la primera vez. */
+export function quierePistas(): boolean {
+  try {
+    return localStorage.getItem(CLAVE_PISTAS) !== 'no';
+  } catch {
+    return true;
+  }
+}
+export function recordarPistas(si: boolean): void {
+  try {
+    localStorage.setItem(CLAVE_PISTAS, si ? 'si' : 'no');
+  } catch {
+    // Solo se pierde la preferencia.
+  }
+}
+
 export function borrar(): void {
   try {
     localStorage.removeItem(CLAVE);

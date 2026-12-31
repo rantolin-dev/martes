@@ -77,3 +77,9 @@ Cada una va de «mal» a «muy bien» y se explica con lo que ocurrió. No hay n
 ## Donde se torció
 
 El final elige hasta tres giros del día y sigue hacia atrás lo que los provocó hasta la decisión del jugador. Desde ahí se puede volver a ese momento y decidir otra cosa. «¿Y si…?» juega el mismo martes de otras tres maneras para comparar.
+
+## Para quien empieza
+
+Antes de entrar se explica el objetivo, los turnos y quién es quién. Durante la partida, una pista dice qué hacer ahora y por qué, y la guía completa está siempre en «Ayuda». Las pistas se pueden quitar y se recuerda la preferencia.
+
+Las pistas salen de `src/interfaz/consejos.ts` y solo ven lo mismo que el jugador, así que pueden equivocarse. Una prueba juega 1.500 martes siguiéndolas al pie de la letra: arregla más del 93 % con cualquier causa. Qué contestar a la gente lo decide siempre quien juega.

@@ -24,9 +24,9 @@ export const PUBLICO: Record<Publico, string> = {
 };
 export const ANIMO: Record<Animo, string> = { mal: 'mal', regular: 'regular', bien: 'bien' };
 export const TIPO = {
-  investigar: 'Investigar',
-  contener: 'Contener',
-  recuperar: 'Recuperar',
+  investigar: 'Investigar: averiguar qué pasa',
+  contener: 'Contener: que no vaya a más',
+  recuperar: 'Recuperar: que vuelva a funcionar',
 } as const;
 export const MOTIVO: Record<Motivo, string> = {
   ocupada: 'está con otra cosa',

@@ -1,6 +1,7 @@
 # Qué ha pasado de verdad. Solo se sortean las que están aquí.
 - id: secuestro
   nombre: Secuestro de archivos
+  que_es: 'Alguien ha bloqueado los archivos y pedirá dinero por devolverlos. Se extiende.'
   alcanceInicial: 12
   empeora: 14
   detienen:
@@ -15,6 +16,7 @@
       buscabas. El miércoles empieza sin pedidos y con una lista muy larga de cosas por hacer.
 - id: proveedor
   nombre: Fallo del proveedor
+  que_es: 'Nadie ha atacado: se ha roto algo que hace otra empresa.'
   alcanceInicial: 0
   empeora: 0
   detienen: []
@@ -28,6 +30,7 @@
       una hora de arreglarse, pero hoy no ha tocado. El miércoles se vuelve a intentar.
 - id: correo
   nombre: Correo suplantado
+  que_es: 'Alguien usa una cuenta de correo de la empresa sin que nadie lo sepa.'
   alcanceInicial: 12
   empeora: 8
   detienen:
@@ -42,6 +45,7 @@
       porque usaban esa misma cuenta, pero nadie ató los dos cabos a tiempo.
 - id: despiste
   nombre: Despiste interno
+  que_es: 'Nadie ha atacado: alguien de dentro ha tocado lo que no debía.'
   alcanceInicial: 12
   empeora: 5
   detienen:
@@ -56,6 +60,7 @@
       abierto a cualquiera. Sigue abierto, y hoy lo ha visto más gente.
 - id: cuenta_olvidada
   nombre: Cuenta olvidada
+  que_es: 'Alguien usa la cuenta de una persona que ya se fue.'
   alcanceInicial: 12
   empeora: 10
   detienen:

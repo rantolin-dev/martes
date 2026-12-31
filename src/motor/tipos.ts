@@ -22,6 +22,8 @@ export type Accion = {
   id: AccionId;
   tipo: TipoAccion;
   nombre: string;
+  /** Qué se consigue, contado para quien no es técnico. */
+  para: string;
   minutos: number;
   puede: PersonaId[];
   efecto: EfectoAccion;
@@ -39,6 +41,7 @@ export type Pista = {
 export type Causa = {
   id: CausaId;
   nombre: string;
+  que_es: string;
   alcanceInicial: number;
   /** Puntos de alcance que gana cada hora mientras no se contiene. */
   empeora: number;
@@ -109,7 +112,13 @@ export type Conversacion = {
   espera?: { minutos: number; efectos: Efecto[] };
 };
 
-export type Persona = { id: PersonaId; nombre: string; puesto: string; tareas: boolean };
+export type Persona = {
+  id: PersonaId;
+  nombre: string;
+  puesto: string;
+  rol: string;
+  tareas: boolean;
+};
 
 export type Contenido = {
   version: number;

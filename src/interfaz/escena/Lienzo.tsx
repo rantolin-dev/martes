@@ -60,12 +60,12 @@ export function OficinaDibujada({
 }
 
 /** Quien habla mueve la boca un par de segundos y luego espera. */
-export function Retrato({ persona }: { persona: PersonaId }) {
+export function Retrato({ persona, callado = false }: { persona: PersonaId; callado?: boolean }) {
   const inicio = useRef<number>(undefined);
   const lienzo = useAnimacion((d, f) => {
     inicio.current ??= f;
     const aspecto = ASPECTO[persona];
-    if (aspecto) retrato(d, aspecto, f, f - inicio.current < 14);
+    if (aspecto) retrato(d, aspecto, f, !callado && f - inicio.current < 14);
   });
   return (
     <canvas

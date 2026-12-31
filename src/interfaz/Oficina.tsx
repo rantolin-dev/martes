@@ -9,7 +9,9 @@ import {
   type Vista,
 } from '../motor/index.ts';
 import { OficinaDibujada, Retrato } from './escena/Lienzo.tsx';
+import { aconsejar } from './consejos.ts';
 import { escenaDe } from './escena/oficina.ts';
+import { Ayuda } from './Guia.tsx';
 import { ANIMO, CAUSA, contar, hora, MOTIVO, PUBLICO, TIPO } from './textos.ts';
 
 type Props = {
@@ -18,12 +20,25 @@ type Props = {
   contenido: Contenido;
   leidos: number;
   decidir: (d: Decision) => void;
+  pistas: boolean;
+  ponerPistas: (si: boolean) => void;
 };
 
-export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) {
+export function Oficina({
+  vista,
+  opciones,
+  contenido,
+  leidos,
+  decidir,
+  pistas,
+  ponerPistas,
+}: Props) {
   const [hablando, setHablando] = useState<string>();
   const [encargando, setEncargando] = useState<PersonaId>();
   const [cerrando, setCerrando] = useState(false);
+  const [ayuda, setAyuda] = useState(false);
+  const consejo = pistas ? aconsejar(vista, opciones, contenido) : undefined;
+  const aqui = (donde: string) => consejo?.donde === donde || undefined;
   const novedades = useRef<HTMLHeadingElement>(null);
   const pasos = vista.registro.length;
 
@@ -68,7 +83,7 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
         </p>
         <dl>
           <div>
-            <dt>Servicio</dt>
+            <dt>Pedidos</dt>
             <dd>{vista.servicio} %</dd>
           </div>
           {PUBLICOS.map((x) => (
@@ -78,9 +93,18 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
             </div>
           ))}
         </dl>
-        <button className="principal" onClick={() => hacer({ tipo: 'adelante' })}>
-          Adelante
-        </button>
+        <div className="fila mandos">
+          <button className="ayuda" onClick={() => setAyuda(true)}>
+            Ayuda
+          </button>
+          <button
+            className="principal"
+            data-aqui={aqui('adelante')}
+            onClick={() => hacer({ tipo: 'adelante' })}
+          >
+            Adelante
+          </button>
+        </div>
       </header>
 
       <main className="cuerpo">
@@ -97,9 +121,20 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
           <ul aria-live="polite">
             {nuevas.length ? nuevas.map((t, i) => <li key={i}>{t}</li>) : <li>Nada nuevo.</li>}
           </ul>
+          {consejo && (
+            <div className="pista">
+              <h3>Qué puedes hacer ahora</h3>
+              <p>
+                <strong>{consejo.que}</strong> {consejo.porque}
+              </p>
+              <button className="enlace" onClick={() => ponerPistas(false)}>
+                Quitar las pistas
+              </button>
+            </div>
+          )}
         </section>
 
-        <section aria-labelledby="t-hablar">
+        <section aria-labelledby="t-hablar" data-aqui={aqui('hablar')}>
           <h2 id="t-hablar">Conversaciones</h2>
           {conv ? (
             <div className="charla">
@@ -167,7 +202,7 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
           )}
         </section>
 
-        <section aria-labelledby="t-equipo">
+        <section aria-labelledby="t-equipo" data-aqui={aqui('equipo')}>
           <h2 id="t-equipo">Equipo</h2>
           {contenido.personas
             .filter((x) => x.tareas)
@@ -213,6 +248,7 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
                       opciones={opciones}
                       contenido={contenido}
                       hacer={hacer}
+                      sugerida={consejo?.decision}
                     />
                   )}
                 </article>
@@ -220,9 +256,9 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
             })}
         </section>
 
-        <Pizarra vista={vista} contenido={contenido} hacer={hacer} />
+        <Pizarra vista={vista} contenido={contenido} hacer={hacer} aqui={aqui('pizarra')} />
 
-        <section aria-labelledby="t-cerrar">
+        <section aria-labelledby="t-cerrar" data-aqui={aqui('cerrar')}>
           <h2 id="t-cerrar">Cerrar el incidente</h2>
           {cerrando ? (
             <>
@@ -257,6 +293,14 @@ export function Oficina({ vista, opciones, contenido, leidos, decidir }: Props) 
           </ol>
         </details>
       </main>
+      {ayuda && (
+        <Ayuda
+          contenido={contenido}
+          pistas={pistas}
+          cambiarPistas={() => ponerPistas(!pistas)}
+          cerrar={() => setAyuda(false)}
+        />
+      )}
     </div>
   );
 }
@@ -272,17 +316,25 @@ function Encargos({
   opciones,
   contenido,
   hacer,
+  sugerida,
 }: {
   persona: PersonaId;
   opciones: Opcion[];
   contenido: Contenido;
   hacer: (d: Decision) => void;
+  sugerida: Decision | undefined;
 }) {
+  const es = (accion: string) =>
+    (sugerida?.tipo === 'asignar' && sugerida.persona === persona && sugerida.accion === accion) ||
+    undefined;
+  // Se empieza por investigar; si la pista apunta a otro grupo, se abre ese.
+  const { accion: idea } = sugerida?.tipo === 'asignar' ? sugerida : { accion: undefined };
+  const abierto = contenido.acciones.find((a) => a.id === idea)?.tipo ?? 'investigar';
   return (
     <div className="encargos">
       {(['investigar', 'contener', 'recuperar'] as const).map((tipo) => (
-        <div key={tipo}>
-          <h4>{TIPO[tipo]}</h4>
+        <details key={tipo} open={tipo === abierto}>
+          <summary>{TIPO[tipo]}</summary>
           <ul className="lista">
             {opciones.map((o) => {
               if (o.decision.tipo !== 'asignar' || o.decision.persona !== persona) return null;
@@ -291,15 +343,22 @@ function Encargos({
               if (accion?.tipo !== tipo) return null;
               return (
                 <li key={id}>
-                  <button disabled={!o.disponible} onClick={() => hacer(o.decision)}>
-                    <span>{accion.nombre}</span>{' '}
-                    <small>{o.motivo ? MOTIVO[o.motivo] : `${o.minutos} min`}</small>
+                  <button
+                    disabled={!o.disponible}
+                    data-aqui={es(id)}
+                    onClick={() => hacer(o.decision)}
+                  >
+                    <span>
+                      {accion.nombre}
+                      <em>{accion.para}</em>
+                    </span>{' '}
+                    <small>{o.motivo ? MOTIVO[o.motivo] : `${o.minutos}\u00a0min`}</small>
                   </button>
                 </li>
               );
             })}
           </ul>
-        </div>
+        </details>
       ))}
     </div>
   );
@@ -316,7 +375,9 @@ function Pizarra({
   vista,
   contenido,
   hacer,
+  aqui,
 }: {
+  aqui: true | undefined;
   vista: Vista;
   contenido: Contenido;
   hacer: (d: Decision) => void;
@@ -325,7 +386,7 @@ function Pizarra({
     (e) => e.estado === 'hallada' || e.estado === 'descartada',
   );
   return (
-    <section aria-labelledby="t-pizarra">
+    <section aria-labelledby="t-pizarra" data-aqui={aqui}>
       <h2 id="t-pizarra">Pizarra</h2>
       {vista.pizarra.length ? (
         <ul className="pistas">
@@ -340,24 +401,34 @@ function Pizarra({
         <p className="nota">Vacía. Encarga a alguien que investigue.</p>
       )}
       <h3>¿Qué crees que es?</h3>
-      <ul className="causas">
-        {CAUSAS.map((causa) => {
-          const tanto = Math.round(vista.certeza[causa] * 100);
-          const fijada = vista.causaFijada === causa;
-          return (
-            <li key={causa}>
-              <button
-                aria-pressed={fijada}
-                onClick={() => !fijada && hacer({ tipo: 'fijar_causa', causa })}
-              >
-                <span>{CAUSA[causa]}</span>{' '}
-                <small>{comprobadas ? `encaja un ${tanto} %` : 'sin pistas'}</small>
-              </button>
-              {comprobadas && <progress value={tanto} max={100} aria-hidden="true" />}
-            </li>
-          );
-        })}
-      </ul>
+      <p className="nota">
+        {comprobadas
+          ? 'Cada pista cambia lo que encaja. Marca tu sospecha: puedes cambiarla cuando quieras.'
+          : 'Aún no hay pistas. Cuando las haya, verás qué causa encaja mejor.'}
+      </p>
+      {comprobadas && (
+        <ul className="causas">
+          {CAUSAS.map((causa) => {
+            const tanto = Math.round(vista.certeza[causa] * 100);
+            const fijada = vista.causaFijada === causa;
+            return (
+              <li key={causa}>
+                <button
+                  aria-pressed={fijada}
+                  onClick={() => !fijada && hacer({ tipo: 'fijar_causa', causa })}
+                >
+                  <span>
+                    {CAUSA[causa]}
+                    <em>{contenido.causas.find((c) => c.id === causa)?.que_es}</em>
+                  </span>{' '}
+                  <small>encaja un {tanto} %</small>
+                </button>
+                <progress value={tanto} max={100} aria-hidden="true" />
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }

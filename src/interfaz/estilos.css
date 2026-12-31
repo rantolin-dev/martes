@@ -55,7 +55,50 @@ input { border: 1px solid var(--tenue); padding: 8px 12px; width: 15em; max-widt
 .barra dt { font-size: 14px; color: #cfe6e6; line-height: 1.2; }
 .barra dd { font-weight: 600; line-height: 1.3; }
 .barra [data-animo='mal'] dd { text-decoration: underline 3px var(--coral); text-underline-offset: 4px; }
-.barra .principal { min-width: 120px; margin-left: auto; text-align: center; }
+.mandos { margin-left: auto; }
+.barra .principal { min-width: 120px; text-align: center; }
+.barra .ayuda { background: none; color: #fff; border-color: #cfe6e6; }
+.barra .ayuda:hover { background: #12697a; }
+.pista { margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--mar); }
+.pista h3 { font-size: 17px; margin-bottom: 4px; }
+.pista p { margin-bottom: 4px; }
+section[data-aqui] > h2::after { content: 'aquí'; background: var(--coral); color: var(--tinta); font-size: 15px; padding: 2px 9px; margin-left: 12px; vertical-align: 3px; }
+.barra [data-aqui] { outline: 3px solid #fff; outline-offset: 3px; }
+.lista button[data-aqui] { border: 3px solid var(--coral); }
+
+.tras { margin-top: 12px; }
+.encargos details { border-top: 0; }
+.encargos summary { color: var(--mar); }
+summary::before { content: '+'; width: 1.1em; font: 600 21px var(--titulos); }
+[open] > summary::before { content: '−'; }
+.encargos details[open] { margin-bottom: 14px; }
+em { display: block; font-style: normal; font-size: 15px; line-height: 1.4; color: var(--tenue); font-weight: 400; }
+button[aria-pressed='true'] em { color: #cfe6e6; }
+
+.guia { max-width: 60rem; margin: 0 auto; padding: clamp(24px, 5vw, 56px) 20px 60px; }
+.guia h2 { margin: 34px 0 14px; }
+.guia .entrada { max-width: 42rem; margin-bottom: 0; }
+.pasos { display: grid; gap: 14px 32px; counter-reset: p; }
+.pasos li { border-top: 4px solid var(--mar); padding-top: 10px; counter-increment: p; }
+.pasos h3::before { content: counter(p) '. '; }
+.pasos p { margin: 2px 0 0; }
+.turno { list-style: decimal; padding-left: 1.4em; max-width: 42rem; }
+.turno li { padding: 4px 0; }
+.gente { display: grid; gap: 14px 32px; }
+.gente li { display: flex; gap: 14px; align-items: center; }
+.gente .retrato { width: 80px; height: 80px; margin: 0; flex: none; }
+.gente p { margin: 0; }
+.entrar { margin: 36px 0 12px; }
+dialog.guia { border: 3px solid var(--tinta); padding: 20px 22px 28px; width: min(60rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; color: inherit; }
+dialog::backdrop { background: #10282bb3; }
+dialog.guia h3 { margin: 26px 0 8px; }
+dialog .pasos h3 { margin: 0; font-size: 18px; }
+dialog .titulo { justify-content: space-between; position: sticky; top: -20px; background: #fff; padding: 10px 0; }
+dialog .titulo h2 { margin: 0; }
+dialog dl > div { border-top: 1px solid var(--raya); padding: 8px 0; }
+dialog dt { font-weight: 600; }
+.consejos { list-style: disc; padding-left: 1.2em; }
+.consejos li { padding: 3px 0; }
 
 .cuerpo { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; display: grid; gap: 36px; align-items: start; }
 .novedades { background: var(--suave); padding: 18px 20px; }
@@ -64,7 +107,7 @@ input { border: 1px solid var(--tenue); padding: 8px 12px; width: 15em; max-widt
 .lista, .respuestas, .causas { display: grid; gap: 8px; }
 .lista button, .respuestas button, .causas button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .lista small, .respuestas small, .causas small { flex: none; }
-.encargos .lista small { flex: 0 1 auto; text-align: right; }
+.encargos .lista small { flex: none; max-width: 7em; text-align: right; }
 .aviso { border: 2px solid var(--coral); font-weight: 600; }
 .respuestas { clear: both; }
 .charla blockquote { border-left: 6px solid var(--coral); padding: 4px 0 4px 16px; font-size: 19px; margin-bottom: 16px; }
@@ -110,7 +153,7 @@ td { white-space: nowrap; }
 .final .registro { margin-bottom: 32px; }
 .copia { background: var(--suave); padding: 14px; font: 15px/1.5 ui-monospace, monospace; white-space: pre-wrap; }
 
-@media (min-width: 600px) { .resumen { grid-template-columns: 1fr 1fr; gap: 14px 32px; } }
+@media (min-width: 600px) { .pasos, .gente { grid-template-columns: 1fr 1fr; } .resumen { grid-template-columns: 1fr 1fr; gap: 14px 32px; } }
 @media (min-width: 700px) { .barra dl { order: 0; flex: 1; display: flex; justify-content: flex-start; gap: 4px 24px; } }
 @media (min-width: 900px) {
   .cuerpo { grid-template-columns: 7fr 5fr; gap: 40px 56px; }
